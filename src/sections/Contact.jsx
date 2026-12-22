@@ -1,85 +1,104 @@
-import { useRef } from 'react';
-import { SectionLabel, SplitWords } from '../components/Split';
-import { personalInfo } from '../data/portfolio';
-import { scrollToTarget } from '../lib/scroll';
-import { useMagnetic } from '../hooks/useMagnetic';
+import { useEffect, useRef, useState } from 'react';
+import { greetings, personalInfo } from '../data/portfolio';
+import { prefersStill } from '../motion.js';
 
-const LINKS = [
-  { label: 'LinkedIn', value: personalInfo.linkedin.value, href: personalInfo.linkedin.url, external: true },
-  { label: 'GitHub', value: `@${personalInfo.github.value}`, href: personalInfo.github.url, external: true },
-  { label: 'Téléphone', value: personalInfo.phone, href: `tel:${personalInfo.phone.replace(/\s/g, '')}` },
-  { label: 'Email', value: personalInfo.email, href: `mailto:${personalInfo.email}` },
-];
+export default function Contact() {
+  const [typed, setTyped] = useState('');
+  const [word, setWord] = useState('');
+  const [hello, setHello] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const stage = useRef(null);
+  const company = typed.trim();
 
-export default function Contact({ onCopyEmail }) {
-  const cta = useRef(null);
-  useMagnetic(cta, 0.25);
+  // Sans saisie, la matière dit bonjour dans les quatre langues d'Ömer
+  useEffect(() => {
+    if (company || prefersStill()) return undefined;
+    let timer;
+    const seen = new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (entry.isIntersecting) timer = setInterval(() => setHello((i) => (i + 1) % greetings.length), 3600);
+    });
+    seen.observe(stage.current);
+    return () => {
+      clearInterval(timer);
+      seen.disconnect();
+    };
+  }, [company]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setWord(company), 260);
+    return () => clearTimeout(timer);
+  }, [company]);
+
+  const subject = `Stage 2026/27${company ? ` chez ${company}` : ''}`;
+  const mail = `mailto:${personalInfo.email}?subject=${encodeURIComponent(subject)}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(personalInfo.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2400);
+    } catch {
+      window.location.href = mail;
+    }
+  };
 
   return (
-    <section id="contact" className="contact">
-      <div className="container">
-        <SectionLabel index={7}>Contact</SectionLabel>
-
-        <h2 className="contact__title" data-split>
-          <span className="contact__line">
-            <SplitWords text="Construisons" />
-          </span>
-          <span className="contact__line contact__line--serif">
-            <SplitWords text="quelque chose" />
-          </span>
-          <span className="contact__line">
-            <SplitWords text="ensemble." />
-          </span>
-        </h2>
-
-        <div className="contact__cta" data-reveal>
-          <button ref={cta} type="button" className="contact__email" onClick={onCopyEmail} data-cursor="Copier">
-            <span className="contact__email-text">{personalInfo.email}</span>
-            <span className="contact__email-icon" aria-hidden="true">
-              ⧉
-            </span>
-          </button>
-          <p className="contact__note">
-            <span className="pulse" aria-hidden="true" />
-            {personalInfo.seekingStage} · {personalInfo.mobility}
-          </p>
-        </div>
-
+    <section id="contact" className="contact wrap" data-tone="jour">
+      <h2 className="sr">Contact</h2>
+      <div className="contact__word" ref={stage} data-matter="word" data-word={(word || greetings[hello]).toUpperCase()} aria-hidden="true">
+        <span className="plain">{word || greetings[0]}</span>
+      </div>
+      <div className="contact__grid">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            window.location.href = mail;
+          }}
+        >
+          <label htmlFor="entreprise">Écrivez le nom de votre entreprise, la matière le dessine.</label>
+          <input
+            id="entreprise"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            maxLength={26}
+            placeholder="Votre entreprise"
+            autoComplete="organization"
+            spellCheck="false"
+          />
+          <div className="actions">
+            <button className="button" type="submit">
+              {company ? `Proposer un stage chez ${company}` : 'M’écrire un email'}
+            </button>
+            <button className="link" type="button" onClick={copy}>
+              <span aria-live="polite">{copied ? 'Adresse copiée' : 'Copier l’adresse'}</span>
+            </button>
+          </div>
+        </form>
         <ul className="contact__links">
-          {LINKS.map((l) => (
-            <li key={l.label} data-reveal>
-              <a
-                href={l.href}
-                {...(l.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                className="contact__link"
-                data-cursor="Ouvrir"
-              >
-                <span className="contact__link-label">{l.label}</span>
-                <span className="contact__link-value">{l.value}</span>
-                <span className="contact__link-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </a>
-            </li>
-          ))}
+          <li>
+            <span>Email</span>
+            <a href={mail}>{personalInfo.email}</a>
+          </li>
+          <li>
+            <span>Téléphone</span>
+            <a href={`tel:${personalInfo.phone.replace(/\s/g, '')}`}>{personalInfo.phone}</a>
+          </li>
+          <li>
+            <span>LinkedIn</span>
+            <a href={personalInfo.linkedin.url} target="_blank" rel="noopener noreferrer">
+              {personalInfo.linkedin.value}
+            </a>
+          </li>
+          <li>
+            <span>GitHub</span>
+            <a href={personalInfo.github.url} target="_blank" rel="noopener noreferrer">
+              {personalInfo.github.value}
+            </a>
+          </li>
         </ul>
       </div>
-
-      <footer className="footer">
-        <p className="footer__giant" aria-hidden="true">
-          OMER ATICI
-        </p>
-        <div className="footer__bar container">
-          <span>© {new Date().getFullYear()} {personalInfo.name}</span>
-          <span className="footer__hint">
-            <kbd>Ctrl</kbd>
-            <kbd>K</kbd> pour tout explorer
-          </span>
-          <button type="button" className="footer__top" onClick={() => scrollToTarget(0)} data-cursor="Haut">
-            Retour en haut ↑
-          </button>
-        </div>
-      </footer>
+      <footer>© {new Date().getFullYear()} Ömer Atici</footer>
     </section>
   );
 }
