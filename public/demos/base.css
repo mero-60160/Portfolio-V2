@@ -1,17 +1,17 @@
 /* Base commune aux démos du portfolio (Mac-Locker et monitoring) */
 :root {
-  --bg: #0b0b0c;
-  --bg-2: #131314;
-  --bg-3: #1c1c1e;
-  --ink: #f3efe7;
-  --ink-2: #bdb8ae;
-  --muted: #918b80;
-  --line: rgba(243, 239, 231, 0.12);
-  --line-2: rgba(243, 239, 231, 0.26);
-  --accent: #ff5b1f;
-  --f-display: 'Syne', 'Arial Black', sans-serif;
-  --f-sans: 'Inter Tight', system-ui, sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --bg: #090d2b;
+  --bg-2: #11173f;
+  --bg-3: #1b2358;
+  --ink: #ffffff;
+  --ink-2: #c3caf2;
+  --muted: #97a0d6;
+  --line: rgba(214, 221, 255, 0.13);
+  --line-2: rgba(214, 221, 255, 0.28);
+  --accent: #cff52e;
+  --f-display: 'Mona Sans', 'Arial Black', sans-serif;
+  --f-sans: 'Mona Sans', system-ui, sans-serif;
+  --f-mono: ui-monospace, 'Cascadia Mono', monospace;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -31,7 +31,7 @@ a { color: inherit; }
 .top a:hover { color: var(--ink); }
 .badge { border: 1px solid var(--line-2); border-radius: 99px; padding: 0.25rem 0.75rem; font-size: 0.8rem; color: var(--ink-2); white-space: nowrap; }
 .head { display: grid; gap: 0.5rem; padding: 0.5rem 0 1.5rem; }
-.head h1 { font: 700 clamp(1.7rem, 4vw, 2.5rem)/1.1 var(--f-display); letter-spacing: -0.03em; }
+.head h1 { font: 900 clamp(1.8rem, 4.4vw, 2.9rem)/1.05 var(--f-display); font-stretch: 125%; letter-spacing: -0.03em; }
 .head p { max-width: 68ch; color: var(--ink-2); }
 .panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; }
 .btn { min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-3); padding: 0.5rem 0.95rem; font-size: 0.92rem; font-weight: 500; }

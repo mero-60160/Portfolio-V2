@@ -1,3 +1,12 @@
+import crmDevis from "../assets/crm-devis.webp";
+import crmTableau from "../assets/crm-tableau.webp";
+import lockerOuvert from "../assets/locker-ouvert.webp";
+import lockerVerrouille from "../assets/locker-verrouille.webp";
+import monitoringAlerte from "../assets/monitoring-alerte.webp";
+import monitoringNormal from "../assets/monitoring-normal.webp";
+import onsetAccueil from "../assets/onset-accueil.webp";
+import onsetSeance from "../assets/onset-seance.webp";
+
 const birthDate = "07/12/2003";
 
 /** Âge en années révolues, à partir d'une date « jj/mm/aaaa ». */
@@ -8,28 +17,12 @@ function ageFrom(date, today = new Date()) {
 }
 
 export const personalInfo = {
-  name: "Omer Atici",
-  title: "Data Engineering · Cloud Architecture · Fullstack Development",
-  birthDate,
   age: ageFrom(birthDate),
   location: "Amiens, France",
-  mobility: "Mobile dans toute la France",
   phone: "07 66 26 59 54",
   email: "atc.pro@myyahoo.com",
-  permis: "Permis B",
-  linkedin: {
-    label: "LinkedIn",
-    url: "https://linkedin.com/in/omer-atici",
-    value: "Ömer Atici",
-  },
-  github: {
-    label: "GitHub",
-    url: "https://github.com/mero-60160",
-    value: "mero-60160",
-  },
-  seekingStage: "Recherche Stage 2 à 6 mois — 2026/2027",
-  profileText:
-    "Développeur Fullstack de formation, j'ai acquis de solides bases techniques dans la conception d'applications web. Je poursuis aujourd'hui mon parcours en Bac+3 Chef de projet Développement & Data à La Manu (Amiens), afin d'évoluer vers la Data (ingénierie, analyse), l'IA et le Cloud tout en renforçant mes compétences en gestion de projet. Dans le cadre de cette formation, je recherche un stage de 2 à 6 mois pour 2026-2027. J'ai à cœur d'apporter ma polyvalence, ma curiosité et ma soif d'apprendre au sein d'une équipe innovante.",
+  linkedin: { url: "https://linkedin.com/in/omer-atici", value: "Ömer Atici" },
+  github: { url: "https://github.com/mero-60160", value: "mero-60160" },
 };
 
 export const experiences = [
@@ -37,6 +30,7 @@ export const experiences = [
     role: "Développeur Web Fullstack — Stage",
     company: "Opium Digital · Paris",
     dates: "Fév. 2024 – Mai 2024",
+    order: 2024.1,
     tasks: [
       "Conception et déploiement d'interfaces utilisateur interactives en JavaScript, fidélité 100% aux maquettes graphiques.",
       "Création et maintenance de bases de données SQL/NoSQL et gestion des flux serveurs via API REST.",
@@ -48,6 +42,7 @@ export const experiences = [
     role: "Conseiller de Vente — Stage Erasmus+",
     company: "celio* · La Valette, Malte",
     dates: "Mai 2023 – Juin 2023",
+    order: 2023.4,
     tasks: [
       "Accueil, accompagnement et conseil client en anglais au sein d'une équipe multiculturelle.",
       "Gestion des flux de marchandises, encaissement et participation au merchandising visuel de la boutique.",
@@ -57,6 +52,7 @@ export const experiences = [
     role: "Stagiaire en Agence Immobilière",
     company: "Stéphane Plaza Immobilier · Persan",
     dates: "2021 & 2022 (2 × 2 sem.)",
+    order: 2021.5,
     tasks: [
       "Accueil physique et téléphonique de la clientèle, accompagnement lors des visites de biens.",
       "Aide à la prospection terrain, gestion administrative et mise à jour des annonces en vitrine.",
@@ -64,14 +60,19 @@ export const experiences = [
   },
 ];
 
+// `shots` : les captures affichées dans le bloc de verre, avec leur taille en pixels.
 export const projects = [
   {
-    code: "PRJ_01",
-    slug: "crm-m-atici.ts",
-    name: "CRM M-Atici — Gestion Commerciale Fullstack",
+    id: "crm",
+    name: "CRM M-Atici",
+    subtitle: "Gestion commerciale fullstack",
     tech: ["React", "Node.js", "PostgreSQL", "Prisma"],
-    status: "DÉMO // LIVE",
     site: "/crm/",
+    action: "Ouvrir la démo",
+    shots: [
+      { src: crmTableau, label: "Tableau de bord", w: 1800, h: 1125 },
+      { src: crmDevis, label: "Liste des devis", w: 1800, h: 1125 },
+    ],
     points: [
       "Application : Gestion des clients, devis et factures en React et Node.js.",
       "Backend & API : API REST Express.js, validation Zod et génération de PDF.",
@@ -81,39 +82,49 @@ export const projects = [
     ],
   },
   {
-    code: "PRJ_02",
-    slug: "monitoring-stack.yml",
-    name: "Système de Monitoring & Alerting",
+    id: "monitoring",
+    name: "Monitoring",
+    subtitle: "Surveillance et alertes de services",
     tech: ["Prometheus", "Grafana", "AlertManager"],
-    status: "DÉMO // LIVE",
     site: "/monitoring/",
-    demo: true,
+    action: "Ouvrir la démo simulée",
+    shots: [
+      { src: monitoringNormal, label: "Tout va bien", w: 1800, h: 1125 },
+      { src: monitoringAlerte, label: "Alertes en cours", w: 1800, h: 1125 },
+    ],
     points: [
       "Déploiement de Prometheus, Grafana et AlertManager pour assurer une haute disponibilité des services.",
       "Tableaux de bord Grafana personnalisés avec alertes automatisées sur seuils critiques.",
     ],
   },
   {
-    code: "PRJ_03",
-    slug: "mac-locker.daemon",
-    name: "Mac-Locker — Sécurité à distance iOS/macOS",
+    id: "mac-locker",
+    name: "Mac-Locker",
+    subtitle: "Verrouiller son Mac depuis son iPhone",
     tech: ["FastAPI", "SwiftUI", "WebSocket", "Docker"],
-    status: "DÉMO // LIVE",
     site: "/mac-locker/",
-    demo: true,
+    action: "Ouvrir la démo simulée",
+    shots: [
+      { src: lockerOuvert, label: "Session ouverte", w: 1800, h: 1125 },
+      { src: lockerVerrouille, label: "Mac verrouillé", w: 1800, h: 1125 },
+    ],
     points: [
-      "Architecture 3 piliers : iPhone (télécommande) · Serveur relais · Agent macOS pour un contrôle instantané.",
-      "WebSockets bidirectionnels pour une latence minimale — verrouillage du Mac à distance en quelques millisecondes.",
+      "Architecture 3 piliers : iPhone (télécommande), serveur relais et agent macOS pour un contrôle instantané.",
+      "WebSockets bidirectionnels pour une latence minimale : le Mac se verrouille à distance en quelques millisecondes.",
       "Infrastructure conteneurisée avec Docker, gestion rigoureuse des secrets et roadmap JWT.",
     ],
   },
   {
-    code: "PRJ_04",
-    slug: "onset.pwa",
-    name: "ONSET — Suivi de musculation entre amis",
+    id: "onset",
+    name: "ONSET",
+    subtitle: "Suivi de musculation entre amis",
     tech: ["React", "TypeScript", "Supabase", "PWA"],
-    status: "PROD // LIVE",
     site: "https://onset-muscu.pages.dev",
+    action: "Ouvrir l'application",
+    shots: [
+      { src: onsetAccueil, label: "Accueil", w: 520, h: 1063 },
+      { src: onsetSeance, label: "Séance", w: 520, h: 1063 },
+    ],
     points: [
       "Application installable : Séances, records, amis et défis sur iPhone et Android, même quand le réseau coupe en pleine séance.",
       "Base de données & Sécurité : PostgreSQL avec Supabase, et des règles d'accès sur chaque table pour protéger les données de chacun.",
@@ -127,37 +138,44 @@ export const formations = [
     degree: "Bac+3 — Chef de projet Développement & Data",
     school: "La Manu — Amiens",
     years: "2026 – 2027",
+    order: 2026.7,
+    current: true,
   },
   {
     degree: "Bachelor Bac+3 — Architecte des Systèmes d'Information",
     school: "ECOLE-IT — Amiens",
     years: "2025 – 2026",
+    order: 2025.7,
   },
   {
     degree: "Administrateur Système et Réseaux",
     school: "ETNA — Ivry-sur-Seine",
     years: "2024 – 2025",
+    order: 2024.7,
   },
   {
     degree: "Titre Professionnel Bac+2 — Développeur Web & Web Mobile (DWWM)",
     school: "SJT — Nogent-sur-Oise",
     years: "2023 – 2024",
+    order: 2023.7,
   },
   {
     degree: "Bac Pro Vente — Option B",
     school: "Lycée Amyot d'Inville — Senlis",
     years: "2021 – 2023",
+    order: 2021.7,
   },
 ];
 
-export const skills = {
-  data_ia: ["Python", "Big Data", "IA", "MCD / MLD", "Cloud"],
-  cloud_devops: ["Docker", "Docker Desktop", "CI/CD", "Prometheus", "Grafana"],
-  backend: ["Node.js", "Express", "PHP", "Prisma ORM", "API REST"],
-  frontend: ["React", "TypeScript", "Vue.js", "JavaScript ES6+", "HTML5 / CSS3"],
-  databases: ["PostgreSQL", "MySQL", "MongoDB", "Heidi SQL"],
-  tools_mgmt: ["VS Code", "Fork", "Antigravity", "Word", "Figma", "Canva", "Trello", "Teams"],
-};
+// Une pastille de verre par outil, rangées par catégorie
+export const skills = [
+  { title: "Data & IA", items: ["Python", "Big Data", "IA", "MCD / MLD", "Cloud"] },
+  { title: "Frontend", items: ["React", "TypeScript", "Vue.js", "JavaScript ES6+", "HTML5 / CSS3"] },
+  { title: "Backend", items: ["Node.js", "Express", "PHP", "Prisma ORM", "API REST"] },
+  { title: "Bases de données", items: ["PostgreSQL", "MySQL", "MongoDB", "Heidi SQL"] },
+  { title: "Cloud & DevOps", items: ["Docker", "Docker Desktop", "CI/CD", "Prometheus", "Grafana"] },
+  { title: "Outils & gestion", items: ["VS Code", "Fork", "Antigravity", "Word", "Figma", "Canva", "Trello", "Teams"] },
+];
 
 export const languages = [
   { name: "Français", level: "Courant" },
@@ -168,8 +186,26 @@ export const languages = [
 
 export const centres = {
   veille: ["Hacker News", "Medium", "GitHub"],
-  cinema: ["Cinéma Fantastique", "Action", "Horreur"],
+  cinema: ["Fantastique", "Action", "Horreur"],
   sports: ["Football", "Boxe Anglaise", "Boxe Française", "Randonnée"],
-  voyage: ["Malte", "Turquie", "Rhodes", "Bosnie", "Croatie", "Belgique", "Allemagne"],
   softskills: ["Autonomie", "Esprit d'équipe", "Rigueur", "Adaptabilité", "Curiosité technique"],
 };
+
+// `at` = longitude, latitude
+export const travels = [
+  { name: "Malte", at: [14.4, 35.9] },
+  { name: "Turquie", at: [33, 39] },
+  { name: "Rhodes", at: [28, 36.2] },
+  { name: "Bosnie", at: [17.8, 44.2] },
+  { name: "Croatie", at: [16.4, 45.4] },
+  { name: "Belgique", at: [4.6, 50.6] },
+  { name: "Allemagne", at: [10.4, 51.1] },
+];
+
+// La phrase du profil, ligne par ligne. Le français est sur la page, les autres langues se lisent à travers le verre.
+export const statement = [
+  { code: "fr", name: "Français", lines: [["J’ai appris à", "construire"], ["des applications", "web."], ["Maintenant,", "j’avance vers"], ["la data, l’IA", "et le cloud."]] },
+  { code: "en", name: "English", lines: [["I learned", "to build"], ["web", "applications."], ["Now I’m moving", "towards"], ["data, AI", "and the cloud."]] },
+  { code: "tr", name: "Türkçe", lines: [["Web uygulamaları", "geliştirmeyi"], ["öğrendim.", "Şimdi"], ["veri, yapay zekâ", "ve bulut"], ["alanlarına", "yöneliyorum."]] },
+  { code: "ku", name: "Kurdî", lines: [["Ez fêrî çêkirina", "sepanên"], ["webê bûm.", "Niha ez"], ["ber bi dane,", "hişê çêkirî"], ["û cloudê", "ve diçim."]] },
+];
