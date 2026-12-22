@@ -21,6 +21,10 @@ npm run build    # version de production dans dist/
 npm run lint
 ```
 
+## Mise en ligne
+
+Cloudflare construit et met en ligne la branche `main` à chaque fusion, avec les réglages de `wrangler.jsonc`. Les en-têtes de sécurité sont dans `public/_headers`.
+
 ## Modifier le contenu
 
 Les projets, le parcours, les outils, les voyages et les coordonnées sont dans `src/data/portfolio.js`. Les phrases d'accueil et de profil sont dans `src/sections/Hero.jsx` et `src/sections/Profile.jsx`.
