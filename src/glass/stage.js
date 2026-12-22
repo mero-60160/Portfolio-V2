@@ -69,8 +69,8 @@ export function createStage(canvas, { samples, labels }) {
 
   // ---- textures
   const loader = new TextureLoader();
-  const image = (url, { repeat = false, straight = false } = {}) => {
-    const t = loader.load(url);
+  const image = (url, { repeat = false, straight = false, onLoad } = {}) => {
+    const t = loader.load(url, onLoad);
     t.colorSpace = NoColorSpace;
     t.anisotropy = 8;
     t.minFilter = LinearMipmapLinearFilter;

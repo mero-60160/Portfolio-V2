@@ -51,6 +51,7 @@ main { position: relative; }
 [data-glass], [data-glass2] { display: block; }
 
 .word {
+  contain: inline-size; /* sa taille dépend de la largeur du parent, jamais l'inverse */
   --cap-max: 36;
   color: var(--ink);
   font-size: 12vw;
@@ -126,8 +127,8 @@ main { position: relative; }
 .path { padding: 24svh var(--pad) 20svh; }
 .path__rail { position: absolute; inset: 0 auto 0 var(--pad); width: calc((100% - var(--pad) * 2) * 0.42); }
 .path__rail i { position: sticky; top: 0; height: 100svh; width: min(10vw, 17svh); margin: 0 auto; }
-.path__years { display: grid; gap: 22svh; }
-.year { display: grid; grid-template-columns: 42fr 50fr; justify-content: space-between; gap: 0 8%; }
+.path__years { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22svh; }
+.year { display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 50fr); justify-content: space-between; gap: 0 8%; }
 .year__steps { display: grid; gap: 40px; align-content: start; }
 .year__steps h3 { margin: 4px 0 2px; font-size: clamp(22px, 2.2vw, 36px); font-weight: 750; line-height: 1.12; letter-spacing: -0.02em; color: var(--ink); }
 .year__when { font-weight: 700; }
@@ -203,7 +204,7 @@ html:not(.gl) .profile__foot { padding-top: 60px; }
   .is-open .nav__links { visibility: visible; opacity: 1; pointer-events: auto; }
   .nav.is-open { color: #fff; }
 
-  .hero__name { top: 12svh; display: grid; gap: 1.6svh; }
+  .hero__name { top: 12svh; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.6svh; }
   .hero__last { display: block; }
   .hero__photo { --pw: min(128vw, 78svh); width: var(--pw); height: calc(var(--pw) * 1.5); left: calc(53vw - var(--pw) / 2); bottom: min(-1svh, calc(52svh - var(--pw))); }
   .hero__drop { top: 26svh; right: 6vw; width: 19vw; height: 19vw; }
@@ -229,7 +230,7 @@ html:not(.gl) .profile__foot { padding-top: 60px; }
   .path__rail { inset: 0 var(--pad) 0 auto; width: 52px; }
   .path__rail i { width: 50px; }
   .path__years { gap: 13svh; }
-  .year { grid-template-columns: 1fr; gap: 26px; }
+  .year { grid-template-columns: minmax(0, 1fr); gap: 26px; }
   .year__steps { padding-right: 78px; }
 
   .tools .pin { padding-top: 12svh; }

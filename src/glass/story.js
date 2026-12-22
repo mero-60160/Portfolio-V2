@@ -17,8 +17,11 @@ const RAD = PI / 180;
 const PASSAGE = 1.2;
 const VEIL = 0.55;
 
+const ink = document.createElement('canvas').getContext('2d');
+/** Couleur CSS en vecteur. Le canvas remet d'abord au format #rrggbb : la version construite abrège (#fff). */
 const hex = (s) => {
-  const n = parseInt(s.trim().slice(1), 16);
+  ink.fillStyle = s.trim();
+  const n = parseInt(ink.fillStyle.slice(1), 16);
   return new Vector3((n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 };
 
@@ -88,10 +91,12 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
   words.forEach(stage.addWord);
 
   // ---- images
-  face.material.uniforms.uMap.value = stage.image(art.face, { straight: true });
-  face.material.uniforms.uRelief.value = stage.image(art.relief);
+  // Animations réduites : rien ne tourne en continu, il faut donc redessiner quand une image arrive
+  const image = (url, options) => stage.image(url, { ...options, onLoad: () => still && once() });
+  face.material.uniforms.uMap.value = image(art.face, { straight: true });
+  face.material.uniforms.uRelief.value = image(art.relief);
   const pictures = shots.map((s) => ({ ...s, map: null }));
-  const picture = (i) => (pictures[i].map ??= stage.image(pictures[i].src));
+  const picture = (i) => (pictures[i].map ??= image(pictures[i].src));
   const globe = stage.blob.u;
   const pointOf = ([lon, lat]) => new Vector3(cos(lat * RAD) * sin(lon * RAD), sin(lat * RAD), cos(lat * RAD) * cos(lon * RAD));
   globe.uPlace.value = places.map(pointOf);
@@ -237,7 +242,7 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
     }
     if (form.kind === 'bar') {
       const phrase = form.scene.el;
-      const q = clamp(-form.scene.top / (phrase.offsetHeight - h) / 0.86);
+      const q = still ? 0 : clamp(-form.scene.top / max(1, phrase.offsetHeight - h) / 0.86);
       // La barre s'arrête sur chaque ligne, puis glisse vers la suivante
       const rows = Math.round(r.height / parseFloat(getComputedStyle(form.el).lineHeight));
       const row = r.height / rows;
@@ -638,7 +643,7 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
     const next = words.find((word) => !word.ready());
     if (next) next.draw(dpr);
     // Les images lourdes viennent après, bien avant qu'on arrive à leur section
-    else if (stage.blob.u.uEarth.value === stage.blank) stage.blob.u.uEarth.value = stage.image(art.earth, { repeat: true });
+    else if (stage.blob.u.uEarth.value === stage.blank) stage.blob.u.uEarth.value = image(art.earth, { repeat: true });
     else pictures.find((p, i) => !p.map && picture(i));
     return Boolean(next);
   };
