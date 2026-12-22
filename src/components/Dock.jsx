@@ -14,7 +14,7 @@ export default function Dock() {
   useEffect(() => {
     const seen = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.dataset.dock ?? e.target.id)),
-      { rootMargin: '-50% 0px -49% 0px' },
+      { root: document, rootMargin: '-50% 0px -49% 0px' },
     );
     document.querySelectorAll('main > section').forEach((s) => seen.observe(s));
     return () => seen.disconnect();

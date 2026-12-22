@@ -12,7 +12,7 @@ export default function Tools() {
   useEffect(() => {
     const seen = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && setActive(Number(e.target.dataset.i))),
-      { rootMargin: '-52% 0px -44% 0px' },
+      { root: document, rootMargin: '-52% 0px -44% 0px' },
     );
     [...list.current.children].forEach((li) => seen.observe(li));
     return () => seen.disconnect();
