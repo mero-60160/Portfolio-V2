@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="description" content="Démo simulée de Mac-Locker : verrouiller un Mac à distance depuis un iPhone." />
+    <title>Mac-Locker, démo | Ömer Atici</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/demos/base.css" />
+    <link rel="stylesheet" href="/mac-locker/locker.css" />
+    <script src="/mac-locker/locker.js" defer></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <a href="/#projets">← Portfolio</a>
+        <span class="badge">Démo simulée</span>
+      </header>
+      <div class="head">
+        <h1>Mac-Locker</h1>
+        <p id="aide" role="status">Sur l'iPhone, touchez Connect, puis LOCK pour verrouiller le Mac.</p>
+      </div>
+
+      <main class="stage" id="stage" data-link="off" data-mac="open">
+        <section class="phone" aria-label="iPhone">
+          <div class="phone__screen">
+            <div class="phone__bar" aria-hidden="true"><span id="heure-tel"></span><i></i><span>5G</span></div>
+            <div class="app">
+              <h2>MacLocker</h2>
+              <p class="app__status">Statut : <span id="statut">Déconnecté</span></p>
+              <p class="app__msg">Dernier message : <span id="message">-</span></p>
+              <div class="app__links">
+                <button type="button" id="connect">Connect</button>
+                <button type="button" id="disconnect" disabled>Disconnect</button>
+              </div>
+              <button type="button" id="lock" class="app__lock" disabled>LOCK <span aria-hidden="true">🔒</span></button>
+            </div>
+          </div>
+        </section>
+
+        <div class="wire wire--a" aria-hidden="true"><i></i></div>
+
+        <section class="relay panel" aria-label="Serveur relais">
+          <h2>Serveur relais</h2>
+          <p>FastAPI, WebSocket</p>
+          <ol id="journal" class="relay__log"></ol>
+        </section>
+
+        <div class="wire wire--b" aria-hidden="true"><i></i></div>
+
+        <section class="mac" aria-label="Mac">
+          <div class="mac__screen">
+            <div class="desk" id="bureau">
+              <div class="desk__bar" aria-hidden="true"><b>Finder</b><span>Fichier</span><span>Édition</span><span class="desk__time" id="heure-mac"></span></div>
+              <div class="desk__win" aria-hidden="true">
+                <div class="desk__dots"><i></i><i></i><i></i></div>
+                <p>Rapport de stage</p>
+                <s></s><s></s><s></s><s></s>
+              </div>
+              <span class="sr" id="etat-mac">Session ouverte</span>
+            </div>
+            <div class="lockscreen" id="verrou" hidden>
+              <p class="lockscreen__time" id="heure-verrou"></p>
+              <span class="lockscreen__avatar" aria-hidden="true">D</span>
+              <p>Session de démo</p>
+              <button type="button" id="ouvrir">Rouvrir la session</button>
+            </div>
+          </div>
+          <div class="mac__foot" aria-hidden="true"></div>
+          <button type="button" class="btn mac__agent" id="agent" aria-pressed="false">Couper l'agent macOS</button>
+        </section>
+      </main>
+
+      <p class="foot">
+        L'écran de l'iPhone reprend celui de la vraie application SwiftUI. Le relais et le Mac sont simulés dans votre
+        navigateur : aucun appareil n'est contacté et rien n'est enregistré.
+      </p>
+    </div>
+  </body>
+</html>

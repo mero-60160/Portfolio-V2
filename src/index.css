@@ -1437,8 +1437,8 @@ a:hover .roll::after {
   color: var(--muted);
 }
 
-/* Deux vraies fenêtres du CRM en décalé, toujours entières */
-.viz--crm {
+/* Deux captures en décalé, toujours entières */
+.viz--windows {
   container-type: size;
   height: 100%;
   min-height: 420px;
@@ -1447,14 +1447,14 @@ a:hover .roll::after {
   place-items: center;
 }
 
-.crm {
+.windows {
   --w: min(100cqw, (100cqh - 40px) / 1.12, 760px);
   position: relative;
   width: var(--w);
   height: calc(var(--w) * 1.12);
 }
 
-.crm__window {
+.windows__item {
   background: var(--bg);
   position: absolute;
   top: calc(var(--i) * 48%);
@@ -1464,11 +1464,11 @@ a:hover .roll::after {
   animation-delay: calc(var(--i) * -3s);
 }
 
-.crm__window .viz__chrome {
+.windows__item .viz__chrome {
   padding: 0.45rem 0.7rem;
 }
 
-.crm__window img {
+.windows__item img {
   display: block;
   width: 100%;
   height: auto;
@@ -1478,174 +1478,6 @@ a:hover .roll::after {
 @keyframes float-window {
   from { transform: translateY(-6px); }
   to { transform: translateY(6px); }
-}
-
-.viz--monitor {
-  display: grid;
-  gap: 1rem;
-}
-
-.monitor__head {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: 0.85rem;
-  color: var(--ink);
-}
-
-.monitor__chart {
-  width: 100%;
-  height: 160px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background:
-    repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 40px),
-    repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 30px);
-}
-
-.monitor__line {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-  stroke-dasharray: 1;
-  animation: draw 4s var(--ease-in-out) infinite;
-}
-
-.monitor__area {
-  fill: color-mix(in srgb, var(--accent) 16%, transparent);
-}
-
-@keyframes draw {
-  0% { stroke-dashoffset: 1; }
-  55%, 100% { stroke-dashoffset: 0; }
-}
-
-.monitor__grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
-}
-
-.monitor__cell {
-  display: grid;
-  gap: 0.3rem;
-  padding: 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.monitor__cell b {
-  color: var(--accent);
-  font-size: 1rem;
-  animation: blink 2.4s steps(1) infinite;
-  animation-delay: calc(var(--i) * 0.4s);
-}
-
-@keyframes blink {
-  0%, 90% { opacity: 1; }
-  95% { opacity: 0.2; }
-}
-
-.viz--locker {
-  display: grid;
-  gap: 1.5rem;
-}
-
-.locker {
-  display: flex;
-  align-items: center;
-}
-
-.locker__node {
-  display: grid;
-  justify-items: center;
-  gap: 0.6rem;
-  flex: none;
-}
-
-.locker__icon {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  border: 1px solid var(--line-2);
-  border-radius: 16px;
-  background: var(--bg-2);
-  font-size: 1.6rem;
-  color: var(--ink);
-}
-
-.locker__node--relay .locker__icon {
-  border-radius: 50%;
-  animation: glow 2.4s ease-in-out infinite;
-}
-
-@keyframes glow {
-  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
-  50% { box-shadow: 0 0 0 14px transparent; }
-}
-
-.locker__lock svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.8;
-}
-
-.locker__shackle {
-  animation: shackle 2.4s var(--ease-in-out) infinite;
-}
-
-@keyframes shackle {
-  0%, 40% { transform: translateY(-3px); }
-  55%, 100% { transform: none; }
-}
-
-.locker__wire {
-  position: relative;
-  flex: 1;
-  height: 1px;
-  margin-bottom: 1.5rem;
-  background: var(--line-2);
-  overflow: visible;
-}
-
-.locker__wire i {
-  position: absolute;
-  top: -3px;
-  left: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 12px var(--accent);
-  animation: travel 2.4s linear infinite;
-}
-
-.locker__wire i:last-child {
-  animation-delay: 1.2s;
-}
-
-@keyframes travel {
-  from { left: 0; opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  to { left: calc(100% - 7px); opacity: 0; }
-}
-
-.locker__log {
-  display: flex;
-  justify-content: space-between;
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg-2);
-}
-
-.locker__ok {
-  color: var(--accent);
 }
 
 /* Les téléphones prennent toute la place disponible sans jamais être coupés */
@@ -2609,7 +2441,7 @@ a:hover .roll::after {
     aspect-ratio: 1 / 1.1;
   }
 
-  .viz--crm {
+  .viz--windows {
     height: auto;
     min-height: 0;
     max-height: 620px;
@@ -2874,7 +2706,7 @@ a:hover .roll::after {
     font-size: 0.88rem;
   }
 
-  .viz--crm,
+  .viz--windows,
   .viz--onset {
     min-height: 0;
   }

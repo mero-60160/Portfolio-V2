@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0b0c" />
+    <meta name="description" content="Démo simulée d'un système de monitoring et d'alerting : mesures, seuils et alertes." />
+    <title>Monitoring et alerting, démo | Ömer Atici</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@400..800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" />
+    <link rel="stylesheet" href="/demos/base.css" />
+    <link rel="stylesheet" href="/monitoring/monitoring.css" />
+    <script src="/monitoring/monitoring.js" defer></script>
+  </head>
+  <body>
+    <div class="page">
+      <header class="top">
+        <a href="/#projets">← Portfolio</a>
+        <span class="badge">Démo, données simulées</span>
+      </header>
+      <div class="head">
+        <h1>Monitoring et alerting</h1>
+        <p>Provoquez une panne et regardez l'alerte se déclencher, puis se résoudre.</p>
+      </div>
+
+      <main>
+        <div class="actions" role="group" aria-label="Pannes à provoquer" id="pannes"></div>
+
+        <div class="bilan panel" id="bilan" role="status"></div>
+
+        <ul class="services" id="services" aria-label="Services surveillés"></ul>
+
+        <div class="charts">
+          <section class="panel chart" aria-labelledby="t-cpu">
+            <h2 id="t-cpu">Processeur utilisé <span>en %</span></h2>
+            <div class="plot" id="cpu"></div>
+          </section>
+          <section class="panel chart" aria-labelledby="t-lat">
+            <h2 id="t-lat">Temps de réponse <span>en ms</span></h2>
+            <div class="plot" id="lat"></div>
+          </section>
+        </div>
+
+        <div class="bas">
+          <section class="panel bloc" id="alertes" aria-labelledby="t-regles">
+            <h2 id="t-regles">Règles d'alerte</h2>
+            <ul id="regles"></ul>
+          </section>
+          <section class="panel bloc" aria-labelledby="t-notifs">
+            <h2 id="t-notifs">Notifications</h2>
+            <ol id="notifs"></ol>
+          </section>
+        </div>
+      </main>
+
+      <p class="foot">
+        Cette page illustre le fonctionnement du projet réalisé avec Prometheus (mesures), Grafana (tableaux de bord) et
+        AlertManager (alertes). Les services et les chiffres sont inventés, et aucun serveur réel n'est surveillé ici.
+      </p>
+    </div>
+  </body>
+</html>

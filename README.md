@@ -40,3 +40,7 @@ Pour ajouter un thème : ajoutez un bloc `[data-theme='…']` dans `index.css` e
 ## Démo du CRM (`/crm/`)
 
 `public/crm/` contient la démo publique du CRM M-Atici, déjà construite : données inventées, aucun serveur. Ne pas la modifier à la main. Pour la mettre à jour, depuis le dépôt `mon-projet-cda` : `cd frontend && npm run build:demo`, puis remplacer le contenu de `public/crm/` par celui de `frontend/dist/`.
+
+## Démos de Mac-Locker et du monitoring
+
+`public/mac-locker/` et `public/monitoring/` sont des pages simples (HTML, CSS, JS), modifiables directement. Tout y est simulé dans le navigateur, avec des données inventées. Le style commun est dans `public/demos/base.css`.

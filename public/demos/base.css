@@ -1,0 +1,44 @@
+/* Base commune aux démos du portfolio (Mac-Locker et monitoring) */
+:root {
+  --bg: #0b0b0c;
+  --bg-2: #131314;
+  --bg-3: #1c1c1e;
+  --ink: #f3efe7;
+  --ink-2: #bdb8ae;
+  --muted: #918b80;
+  --line: rgba(243, 239, 231, 0.12);
+  --line-2: rgba(243, 239, 231, 0.26);
+  --accent: #ff5b1f;
+  --f-display: 'Syne', 'Arial Black', sans-serif;
+  --f-sans: 'Inter Tight', system-ui, sans-serif;
+  --f-mono: 'JetBrains Mono', ui-monospace, monospace;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); font: 400 1rem/1.5 var(--f-sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.page { max-width: 1240px; margin: 0 auto; padding: 0 clamp(1rem, 3vw, 2rem) 3rem; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 0; }
+.top a { font-size: 0.9rem; color: var(--ink-2); text-decoration: none; padding: 0.4rem 0; }
+.top a:hover { color: var(--ink); }
+.badge { border: 1px solid var(--line-2); border-radius: 99px; padding: 0.25rem 0.75rem; font-size: 0.8rem; color: var(--ink-2); white-space: nowrap; }
+.head { display: grid; gap: 0.5rem; padding: 0.5rem 0 1.5rem; }
+.head h1 { font: 700 clamp(1.7rem, 4vw, 2.5rem)/1.1 var(--f-display); letter-spacing: -0.03em; }
+.head p { max-width: 68ch; color: var(--ink-2); }
+.panel { background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; }
+.btn { min-height: 44px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-3); padding: 0.5rem 0.95rem; font-size: 0.92rem; font-weight: 500; }
+.btn:hover { border-color: var(--ink-2); }
+.btn[aria-pressed='true'] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg-3)); }
+.foot { margin-top: 1.5rem; color: var(--muted); font-size: 0.88rem; max-width: 75ch; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

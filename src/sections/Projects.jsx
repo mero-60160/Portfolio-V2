@@ -5,6 +5,10 @@ import { SectionLabel, SplitWords } from '../components/Split';
 import { personalInfo, projects } from '../data/portfolio';
 import crmTableau from '../assets/crm-tableau.webp';
 import crmDevis from '../assets/crm-devis.webp';
+import lockerOuvert from '../assets/locker-ouvert.webp';
+import lockerVerrouille from '../assets/locker-verrouille.webp';
+import monitoringAlerte from '../assets/monitoring-alerte.webp';
+import monitoringNormal from '../assets/monitoring-normal.webp';
 import onsetAccueil from '../assets/onset-accueil.webp';
 import onsetSeance from '../assets/onset-seance.webp';
 
@@ -12,17 +16,17 @@ gsap.registerPlugin(ScrollTrigger);
 
 /* ---------- Visuels génératifs, un par projet ---------- */
 
-function CrmVisual() {
+function WindowsVisual({ shots }) {
   return (
-    <div className="viz viz--crm" aria-hidden="true">
-      <div className="crm">
-        {[crmTableau, crmDevis].map((src, i) => (
-          <div key={src} className="viz__window crm__window" style={{ '--i': i }}>
+    <div className="viz viz--windows" aria-hidden="true">
+      <div className="windows">
+        {shots.map(({ src, label }, i) => (
+          <div key={src} className="viz__window windows__item" style={{ '--i': i }}>
             <div className="viz__chrome">
               <i />
               <i />
               <i />
-              <span>{i ? 'devis' : 'tableau de bord'}</span>
+              <span>{label}</span>
             </div>
             <img src={src} alt="" width="1200" height="750" loading="lazy" decoding="async" />
           </div>
@@ -32,67 +36,22 @@ function CrmVisual() {
   );
 }
 
-function MonitoringVisual({ status }) {
-  const path = 'M0,70 L40,62 L80,66 L120,40 L160,48 L200,22 L240,34 L280,18 L320,30 L360,12 L400,20';
-  return (
-    <div className="viz viz--monitor" aria-hidden="true">
-      <div className="monitor__head">
-        <span className="pulse" />
-        <span>{status}</span>
-      </div>
-      <svg viewBox="0 0 400 90" preserveAspectRatio="none" className="monitor__chart">
-        <path d={`${path} L400,90 L0,90 Z`} className="monitor__area" />
-        <path d={path} className="monitor__line" pathLength="1" />
-      </svg>
-      <div className="monitor__grid">
-        {['Prometheus', 'Grafana', 'AlertManager'].map((s, i) => (
-          <div key={s} className="monitor__cell" style={{ '--i': i }}>
-            <span>{s}</span>
-            <b>UP</b>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+const CRM_SHOTS = [
+  { src: crmTableau, label: 'tableau de bord' },
+  { src: crmDevis, label: 'devis' },
+];
+const MONITORING_SHOTS = [
+  { src: monitoringNormal, label: 'tout va bien' },
+  { src: monitoringAlerte, label: 'alertes en cours' },
+];
+const LOCKER_SHOTS = [
+  { src: lockerOuvert, label: 'session ouverte' },
+  { src: lockerVerrouille, label: 'mac verrouillé' },
+];
 
-function LockerVisual() {
-  return (
-    <div className="viz viz--locker" aria-hidden="true">
-      <div className="locker">
-        <div className="locker__node">
-          <span className="locker__icon">▯</span>
-          <span>iPhone</span>
-        </div>
-        <div className="locker__wire">
-          <i />
-          <i />
-        </div>
-        <div className="locker__node locker__node--relay">
-          <span className="locker__icon">◎</span>
-          <span>Relais WS</span>
-        </div>
-        <div className="locker__wire">
-          <i />
-          <i />
-        </div>
-        <div className="locker__node">
-          <span className="locker__icon locker__lock">
-            <svg viewBox="0 0 24 24">
-              <rect x="5" y="11" width="14" height="10" rx="2" />
-              <path d="M8 11V8a4 4 0 0 1 8 0v3" className="locker__shackle" />
-            </svg>
-          </span>
-          <span>macOS</span>
-        </div>
-      </div>
-      <p className="locker__log">
-        <span>› lock --remote</span>
-        <span className="locker__ok">✓ verrouillé</span>
-      </p>
-    </div>
-  );
-}
+const CrmVisual = () => <WindowsVisual shots={CRM_SHOTS} />;
+const MonitoringVisual = () => <WindowsVisual shots={MONITORING_SHOTS} />;
+const LockerVisual = () => <WindowsVisual shots={LOCKER_SHOTS} />;
 
 function OnsetVisual() {
   return (
@@ -159,14 +118,14 @@ function ProjectCard({ project, index, total }) {
           href={project.site ?? project.github}
           target="_blank"
           rel="noopener noreferrer"
-          data-cursor={project.site ? 'Site' : 'GitHub'}
+          data-cursor={project.site ? (project.demo ? 'Démo' : 'Site') : 'GitHub'}
         >
-          {project.site ? 'Voir le site' : 'Voir le code'} <span aria-hidden="true">↗</span>
+          {project.site ? (project.demo ? 'Voir la démo' : 'Voir le site') : 'Voir le code'} <span aria-hidden="true">↗</span>
         </a>
       </div>
 
       <div className="project__visual">
-        <Visual status={project.status} />
+        <Visual />
       </div>
     </article>
   );

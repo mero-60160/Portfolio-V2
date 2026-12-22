@@ -76,8 +76,9 @@ export const projects = [
     slug: "monitoring-stack.yml",
     name: "Système de Monitoring & Alerting",
     tech: ["Prometheus", "Grafana", "AlertManager"],
-    status: "ACTIVE // 99.9%",
-    github: "https://github.com/mero-60160",
+    status: "DÉMO // LIVE",
+    site: "/monitoring/",
+    demo: true,
     points: [
       "Déploiement de Prometheus, Grafana et AlertManager pour assurer une haute disponibilité des services.",
       "Tableaux de bord Grafana personnalisés avec alertes automatisées sur seuils critiques.",
@@ -88,8 +89,9 @@ export const projects = [
     slug: "mac-locker.daemon",
     name: "Mac-Locker — Sécurité à distance iOS/macOS",
     tech: ["FastAPI", "SwiftUI", "WebSocket", "Docker"],
-    status: "DEV // v2.0",
-    github: "https://github.com/mero-60160",
+    status: "DÉMO // LIVE",
+    site: "/mac-locker/",
+    demo: true,
     points: [
       "Architecture 3 piliers : iPhone (télécommande) · Serveur relais · Agent macOS pour un contrôle instantané.",
       "WebSockets bidirectionnels pour une latence minimale — verrouillage du Mac à distance en quelques millisecondes.",
