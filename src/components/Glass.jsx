@@ -21,6 +21,7 @@ export default function Glass() {
       story?.destroy();
       story = null;
       show();
+      window.dispatchEvent(new Event('scroll')); // la page sans verre reprend la main
     };
     const start = async () => {
       const [{ createStory }] = await Promise.all([
