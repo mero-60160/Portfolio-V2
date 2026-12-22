@@ -1,35 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { greetings, personalInfo } from '../data/portfolio';
-import { prefersStill } from '../motion.js';
+import { useState } from 'react';
+import { personalInfo } from '../data/portfolio';
 
 export default function Contact() {
   const [typed, setTyped] = useState('');
-  const [word, setWord] = useState('');
-  const [hello, setHello] = useState(0);
   const [copied, setCopied] = useState(false);
-  const stage = useRef(null);
   const company = typed.trim();
-
-  // Sans saisie, la matière dit bonjour dans les quatre langues d'Ömer
-  useEffect(() => {
-    if (company || prefersStill()) return undefined;
-    let timer;
-    const seen = new IntersectionObserver(([entry]) => {
-      clearInterval(timer);
-      if (entry.isIntersecting) timer = setInterval(() => setHello((i) => (i + 1) % greetings.length), 3600);
-    });
-    seen.observe(stage.current);
-    return () => {
-      clearInterval(timer);
-      seen.disconnect();
-    };
-  }, [company]);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setWord(company), 260);
-    return () => clearTimeout(timer);
-  }, [company]);
-
   const subject = `Stage 2026/27${company ? ` chez ${company}` : ''}`;
   const mail = `mailto:${personalInfo.email}?subject=${encodeURIComponent(subject)}`;
 
@@ -44,61 +19,73 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="contact wrap" data-tone="jour">
-      <h2 className="sr">Contact</h2>
-      <div className="contact__word" ref={stage} data-matter="word" data-word={(word || greetings[hello]).toUpperCase()} aria-hidden="true">
-        <span className="plain">{word || greetings[0]}</span>
+    <section id="contact" className="contact band band--bleu" data-scene data-band>
+      <div className="pin">
+        <div className="contact__grid">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              window.location.href = mail;
+            }}
+          >
+            <h2>
+              <label htmlFor="entreprise">Un stage de 2 à 6 mois chez</label>
+              <input
+                id="entreprise"
+                value={typed}
+                onChange={(e) => setTyped(e.target.value)}
+                maxLength={26}
+                placeholder="votre entreprise ?"
+                autoComplete="organization"
+                spellCheck="false"
+              />
+            </h2>
+            <div className="actions">
+              <button className="button" type="submit">
+                {company ? `Écrire à Ömer pour ${company}` : 'M’écrire un email'}
+              </button>
+              <button className="link" type="button" onClick={copy}>
+                <span aria-live="polite">{copied ? 'Adresse copiée' : 'Copier l’adresse'}</span>
+              </button>
+            </div>
+          </form>
+          <dl className="contact__links">
+            <div>
+              <dt>Email</dt>
+              <dd>
+                <a href={mail}>{personalInfo.email}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>Téléphone</dt>
+              <dd>
+                <a href={`tel:${personalInfo.phone.replace(/\s/g, '')}`}>{personalInfo.phone}</a>
+              </dd>
+            </div>
+            <div>
+              <dt>LinkedIn</dt>
+              <dd>
+                <a href={personalInfo.linkedin.url} target="_blank" rel="noopener noreferrer">
+                  {personalInfo.linkedin.value}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>GitHub</dt>
+              <dd>
+                <a href={personalInfo.github.url} target="_blank" rel="noopener noreferrer">
+                  {personalInfo.github.value}
+                </a>
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <p className="word contact__name" data-word="" aria-hidden="true">
+          <span data-letter="">Ö</span>mer
+        </p>
+        <i data-glass="dot" data-side="right" />
+        <i data-glass2="dot" data-side="left" />
       </div>
-      <div className="contact__grid">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            window.location.href = mail;
-          }}
-        >
-          <label htmlFor="entreprise">Écrivez le nom de votre entreprise, la matière le dessine.</label>
-          <input
-            id="entreprise"
-            value={typed}
-            onChange={(e) => setTyped(e.target.value)}
-            maxLength={26}
-            placeholder="Votre entreprise"
-            autoComplete="organization"
-            spellCheck="false"
-          />
-          <div className="actions">
-            <button className="button" type="submit">
-              {company ? `Proposer un stage chez ${company}` : 'M’écrire un email'}
-            </button>
-            <button className="link" type="button" onClick={copy}>
-              <span aria-live="polite">{copied ? 'Adresse copiée' : 'Copier l’adresse'}</span>
-            </button>
-          </div>
-        </form>
-        <ul className="contact__links">
-          <li>
-            <span>Email</span>
-            <a href={mail}>{personalInfo.email}</a>
-          </li>
-          <li>
-            <span>Téléphone</span>
-            <a href={`tel:${personalInfo.phone.replace(/\s/g, '')}`}>{personalInfo.phone}</a>
-          </li>
-          <li>
-            <span>LinkedIn</span>
-            <a href={personalInfo.linkedin.url} target="_blank" rel="noopener noreferrer">
-              {personalInfo.linkedin.value}
-            </a>
-          </li>
-          <li>
-            <span>GitHub</span>
-            <a href={personalInfo.github.url} target="_blank" rel="noopener noreferrer">
-              {personalInfo.github.value}
-            </a>
-          </li>
-        </ul>
-      </div>
-      <footer>© {new Date().getFullYear()} Ömer Atici</footer>
     </section>
   );
 }

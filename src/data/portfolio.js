@@ -60,7 +60,7 @@ export const experiences = [
   },
 ];
 
-// `matter` : l'objet 3D du projet (src/matter/shapes.js). `shots` : ses captures d'écran.
+// `shots` : les captures affichées dans le bloc de verre, avec leur taille en pixels.
 export const projects = [
   {
     id: "crm",
@@ -69,11 +69,9 @@ export const projects = [
     tech: ["React", "Node.js", "PostgreSQL", "Prisma"],
     site: "/crm/",
     action: "Ouvrir la démo",
-    matter: "invoice",
-    object: "Devis",
     shots: [
-      { src: crmTableau, label: "Tableau de bord" },
-      { src: crmDevis, label: "Liste des devis" },
+      { src: crmTableau, label: "Tableau de bord", w: 1800, h: 1125 },
+      { src: crmDevis, label: "Liste des devis", w: 1800, h: 1125 },
     ],
     points: [
       "Application : Gestion des clients, devis et factures en React et Node.js.",
@@ -90,11 +88,9 @@ export const projects = [
     tech: ["Prometheus", "Grafana", "AlertManager"],
     site: "/monitoring/",
     action: "Ouvrir la démo simulée",
-    matter: "terrain",
-    object: "Mesures",
     shots: [
-      { src: monitoringNormal, label: "Tout va bien" },
-      { src: monitoringAlerte, label: "Alertes en cours" },
+      { src: monitoringNormal, label: "Tout va bien", w: 1800, h: 1125 },
+      { src: monitoringAlerte, label: "Alertes en cours", w: 1800, h: 1125 },
     ],
     points: [
       "Déploiement de Prometheus, Grafana et AlertManager pour assurer une haute disponibilité des services.",
@@ -108,11 +104,9 @@ export const projects = [
     tech: ["FastAPI", "SwiftUI", "WebSocket", "Docker"],
     site: "/mac-locker/",
     action: "Ouvrir la démo simulée",
-    matter: "lock",
-    object: "Cadenas",
     shots: [
-      { src: lockerOuvert, label: "Session ouverte" },
-      { src: lockerVerrouille, label: "Mac verrouillé" },
+      { src: lockerOuvert, label: "Session ouverte", w: 1800, h: 1125 },
+      { src: lockerVerrouille, label: "Mac verrouillé", w: 1800, h: 1125 },
     ],
     points: [
       "Architecture 3 piliers : iPhone (télécommande), serveur relais et agent macOS pour un contrôle instantané.",
@@ -127,11 +121,9 @@ export const projects = [
     tech: ["React", "TypeScript", "Supabase", "PWA"],
     site: "https://onset-muscu.pages.dev",
     action: "Ouvrir l'application",
-    matter: "dumbbell",
-    object: "Haltère",
     shots: [
-      { src: onsetAccueil, label: "Accueil" },
-      { src: onsetSeance, label: "Séance" },
+      { src: onsetAccueil, label: "Accueil", w: 520, h: 1063 },
+      { src: onsetSeance, label: "Séance", w: 520, h: 1063 },
     ],
     points: [
       "Application installable : Séances, records, amis et défis sur iPhone et Android, même quand le réseau coupe en pleine séance.",
@@ -175,7 +167,7 @@ export const formations = [
   },
 ];
 
-// Dans l'ordre des couches de la pile, de haut en bas
+// Une pastille de verre par outil, rangées par catégorie
 export const skills = [
   { title: "Data & IA", items: ["Python", "Big Data", "IA", "MCD / MLD", "Cloud"] },
   { title: "Frontend", items: ["React", "TypeScript", "Vue.js", "JavaScript ES6+", "HTML5 / CSS3"] },
@@ -199,7 +191,7 @@ export const centres = {
   softskills: ["Autonomie", "Esprit d'équipe", "Rigueur", "Adaptabilité", "Curiosité technique"],
 };
 
-// Dans l'ordre des pays colorés de src/assets/globe.png ; `at` = longitude, latitude
+// `at` = longitude, latitude
 export const travels = [
   { name: "Malte", at: [14.4, 35.9] },
   { name: "Turquie", at: [33, 39] },
@@ -210,5 +202,10 @@ export const travels = [
   { name: "Allemagne", at: [10.4, 51.1] },
 ];
 
-// « Salut » dans les quatre langues d'Ömer
-export const greetings = ["Salut", "Hello", "Merhaba", "Silav"];
+// La phrase du profil, ligne par ligne. Le français est sur la page, les autres langues se lisent à travers le verre.
+export const statement = [
+  { code: "fr", name: "Français", lines: [["J’ai appris à", "construire"], ["des applications", "web."], ["Maintenant,", "j’avance vers"], ["la data, l’IA", "et le cloud."]] },
+  { code: "en", name: "English", lines: [["I learned", "to build"], ["web", "applications."], ["Now I’m moving", "towards"], ["data, AI", "and the cloud."]] },
+  { code: "tr", name: "Türkçe", lines: [["Web uygulamaları", "geliştirmeyi"], ["öğrendim.", "Şimdi"], ["veri, yapay zekâ", "ve bulut"], ["alanlarına", "yöneliyorum."]] },
+  { code: "ku", name: "Kurdî", lines: [["Ez fêrî çêkirina", "sepanên"], ["webê bûm.", "Niha ez"], ["ber bi dane,", "hişê çêkirî"], ["û cloudê", "ve diçim."]] },
+];

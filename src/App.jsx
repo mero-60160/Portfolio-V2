@@ -1,5 +1,5 @@
-import Dock from './components/Dock';
-import Matter from './components/Matter';
+import Glass from './components/Glass';
+import Nav from './components/Nav';
 import Contact from './sections/Contact';
 import Hero from './sections/Hero';
 import Path from './sections/Path';
@@ -14,7 +14,8 @@ export default function App() {
       <a className="skip" href="#profil">
         Aller au contenu
       </a>
-      <Matter />
+      <Glass />
+      <Nav />
       <main>
         <Hero />
         <Profile />
@@ -24,7 +25,6 @@ export default function App() {
         <World />
         <Contact />
       </main>
-      <Dock />
     </>
   );
 }

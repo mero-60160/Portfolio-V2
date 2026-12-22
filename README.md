@@ -1,16 +1,21 @@
 # Ömer Atici, portfolio
 
-Portfolio personnel en **React 19 + Vite**, animé par un moteur **WebGL2** écrit pour ce site (aucune bibliothèque 3D).
+Portfolio personnel en **React 19 + Vite**. Le décor est dessiné en **WebGL** avec three.js : un objet en verre, avec de la vraie réfraction, traverse tout le site.
 
-## Le principe : « Matière vivante »
+## Le principe : une seule matière de verre
 
-Le site n'a qu'un seul nuage de grains (96 000 sur ordinateur, 42 000 sur petit écran). À mesure qu'on défile, ce même nuage vole d'une section à l'autre et devient tour à tour le Ö du nom, le portrait, un objet par projet, les brins du parcours, les couches d'outils, le globe, puis le mot de la page contact.
+Il n'y a qu'un seul objet de verre. Quand on défile, il change de forme d'une section à l'autre :
 
-- **Pointeur** : les grains s'écartent. Un appui long les attire, le relâchement les projette.
-- **Titres élastiques** : chaque lettre change de largeur, la ligne remplit toujours l'écran.
-- **Deux ambiances** : nuit pétrole et jour nacre. Le changement se propage comme une onde pendant le défilement.
-- **Contact** : le visiteur écrit le nom de son entreprise, la matière le dessine et l'objet de l'email se remplit.
-- **Accessibilité** : images fixes si « réduire les animations » est activé, photo et captures à la place de la matière sans WebGL, navigation au clavier, défilement natif.
+1. **Accueil** : l'anneau entoure le portrait, une goutte grossit les lettres du nom.
+2. **Profil** : l'anneau s'ouvre comme une porte, on passe dedans. Le verre devient une barre qui traduit la phrase en anglais, turc ou kurde.
+3. **Projets** : la barre devient un bloc avec la capture du projet à l'intérieur. Le bloc se retourne pour montrer la deuxième capture.
+4. **Parcours** : le bloc s'étire en un tube qui se vide année après année.
+5. **Outils** : 32 pastilles tombent, se poussent et se rangent par catégorie.
+6. **Ailleurs** : une boule de verre avec la Terre dedans, qui tourne vers le pays choisi.
+7. **Contact** : l'anneau rétrécit et devient le O de « ÖMER ».
+
+- **Accessibilité** : avec « réduire les animations », chaque section devient une image fixe. Sans WebGL, le portrait, les captures et les listes s'affichent normalement. Tout est utilisable au clavier.
+- **Qualité automatique** : la finesse de l'image baisse toute seule si l'appareil ralentit.
 
 ## Lancer le projet
 
@@ -27,7 +32,11 @@ Cloudflare construit et met en ligne la branche `main` à chaque fusion, avec le
 
 ## Modifier le contenu
 
-Les projets, le parcours, les outils, les voyages et les coordonnées sont dans `src/data/portfolio.js`. Les phrases d'accueil et de profil sont dans `src/sections/Hero.jsx` et `src/sections/Profile.jsx`.
+Les projets, le parcours, les outils, les voyages, les coordonnées et la phrase traduite sont dans `src/data/portfolio.js`. Les phrases d'accueil et de profil sont dans `src/sections/Hero.jsx` et `src/sections/Profile.jsx`.
+
+Les captures des projets sont dans `src/assets/`, avec leur taille en pixels dans `shots` (`w` et `h`). Pour garder une image nette dans le verre, viser environ 1800 x 1125.
+
+Pour changer le portrait, remplacer `src/assets/omer.webp` (photo détourée, 1200 x 1800, fond transparent) et `omer-relief.webp` (carte de profondeur, 300 x 450, clair devant et sombre derrière).
 
 ## Structure
 
@@ -35,17 +44,19 @@ Les projets, le parcours, les outils, les voyages et les coordonnées sont dans 
 src/
   data/portfolio.js   contenu
   sections/           Hero, Profile, Projects, Path, Tools, World, Contact
-  components/         Matter (le canvas), Elastic (titres), Dock (navigation)
-  matter/
-    engine.js         choix de la forme, pointeur, ambiance, qualité automatique
-    shapes.js         fabrication des nuages de points
-    shaders.js        physique et rendu des grains
+  components/         Glass (le canvas), Word (grands mots), Nav
+  glass/
+    story.js          chorégraphie : quelle forme, où et quand
+    stage.js          rendu : page derrière le verre, puis verre
+    shaders.js        réfraction, reflets, fonds de couleur, portrait
+    shapes.js         forme de base qui se déforme (goutte, barre, bloc, tube, boule)
+    pills.js          physique des pastilles
+    words.js          grands mots dessinés dans la scène
+    live.js           état partagé entre les sections et la scène
   styles.css          couleurs (variables CSS) et mise en page
 ```
 
-Pour qu'un élément reçoive la matière, il suffit de lui donner `data-matter="nom-de-la-forme"`. Le nuage prend la forme de l'élément le plus proche du centre de l'écran, à sa taille et à sa place. `data-tone="nuit"` ou `"jour"` sur une section choisit l'ambiance.
-
-Le nombre de grains baisse tout seul si l'appareil ralentit. Pour comparer : `?qualite=haute` le bloque au maximum, `?qualite=basse` à 24 000.
+Chaque section a deux couleurs de fond (`--c0`, `--c1`), une couleur de grand mot (`--ink`) et une couleur de texte (`--text`), au début de `styles.css`. Un élément avec `data-glass="drop"`, `"bar"`, `"slab"`, `"tube"`, `"globe"` ou `"dot"` donne sa place et sa taille à l'objet de verre.
 
 ## Démo du CRM (`/crm/`)
 
@@ -54,3 +65,7 @@ Le nombre de grains baisse tout seul si l'appareil ralentit. Pour comparer : `?q
 ## Démos de Mac-Locker et du monitoring
 
 `public/mac-locker/` et `public/monitoring/` sont des pages simples (HTML, CSS, JS), modifiables directement. Tout y est simulé dans le navigateur, avec des données inventées. Le style commun est dans `public/demos/base.css`.
+
+## Crédits
+
+Texture de la Terre : images NASA (domaine public), via le paquet npm `earth-visualization`. Police : Mona Sans (licence OFL).

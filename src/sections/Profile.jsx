@@ -1,34 +1,68 @@
-import { personalInfo } from '../data/portfolio';
+import { useState } from 'react';
+import { personalInfo, statement } from '../data/portfolio';
+import { tell } from '../glass/live.js';
 
 const FACTS = [
   ['Âge', `${personalInfo.age} ans`],
-  ['Base', personalInfo.location],
-  ['Mobilité', 'Toute la France, permis B'],
-  ['Formation', 'Bac+3 Chef de projet Développement & Data, La Manu'],
-  ['Recherche', 'Stage de 2 à 6 mois, 2026/27'],
+  ['Base', `${personalInfo.location}, permis B`],
+  ['Recherche', 'Stage de 2 à 6 mois en 2026/27, partout en France'],
 ];
 
+/** Une ligne par idée. Sur petit écran, chaque ligne se coupe en deux au même endroit dans toutes les langues. */
+function Lines({ lines }) {
+  return lines.map(([a, b]) => (
+    <span className="phrase__line" key={a}>
+      <span>{a}</span> <span>{b}</span>
+    </span>
+  ));
+}
+
 export default function Profile() {
+  const [lang, setLang] = useState('en');
+  const [french, ...others] = statement;
+
+  const choose = (code) => {
+    tell({ lang: code });
+    setLang(code);
+  };
+
   return (
-    <section id="profil" className="profile wrap" data-tone="nuit">
-      <div className="profile__face" data-matter="portrait" role="img" aria-label="Portrait d’Ömer Atici, dessiné par des milliers de grains en 3D">
-        <img className="plain" src="/photo.jpg" alt="" loading="lazy" />
-      </div>
-      <div className="profile__text">
-        <h2 className="big">J’ai appris à construire des applications web. Maintenant, j’avance vers la data, l’IA et le cloud.</h2>
-        <p>
-          Développeur fullstack de formation, je poursuis un Bac+3 Chef de projet Développement & Data à La Manu, à Amiens. Je m’y forme à l’ingénierie et à l’analyse de données,
-          et j’y renforce ma gestion de projet.
-        </p>
-        <p>Ce que j’apporte à une équipe : de la polyvalence, de la curiosité et l’envie d’apprendre.</p>
-        <dl className="facts">
-          {FACTS.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
+    <section id="profil" className="profile band band--blanc" data-scene data-band>
+      <div className="pin">
+        <div className="profile__stage">
+          <h2 className="phrase" data-word="">
+            <Lines lines={french.lines} />
+          </h2>
+          {others.map((s) => (
+            <p key={s.code} className={lang === s.code ? 'phrase phrase--alt is-on' : 'phrase phrase--alt'} lang={s.code} data-word="" data-lang={s.code}>
+              <Lines lines={s.lines} />
+            </p>
           ))}
-        </dl>
+          <i className="profile__bar" data-glass="bar" />
+        </div>
+        <div className="profile__foot">
+          <div className="profile__langs" role="group" aria-label="Langue lue à travers le verre">
+            <p>À travers le verre, la phrase se lit en</p>
+            <div className="chips">
+              {others.map((s) => (
+                <button key={s.code} type="button" lang={s.code} aria-pressed={lang === s.code} onClick={() => choose(s.code)}>
+                  {s.name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <p>
+            Je poursuis un Bac+3 Chef de projet Développement & Data à La Manu, à Amiens. J’apporte à une équipe de la polyvalence, de la curiosité et l’envie d’apprendre.
+          </p>
+          <dl className="facts">
+            {FACTS.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       </div>
     </section>
   );
