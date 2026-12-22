@@ -1698,6 +1698,35 @@ a:hover .roll::after {
   color: var(--accent);
 }
 
+/* Les téléphones prennent toute la place disponible sans jamais être coupés */
+.viz--onset {
+  container-type: size;
+  height: 100%;
+  min-height: 460px;
+  max-width: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6%;
+}
+
+.onset__phone {
+  --offset: calc((var(--i) * 2 - 1) * 8px);
+  width: min(45cqw, (100cqh - 40px) * 520 / 1063);
+  height: auto;
+  border: 1px solid var(--line-2);
+  border-radius: 9% / 4.5%;
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.6);
+  transform: translateY(var(--offset));
+  animation: float 5s var(--ease-in-out) infinite alternate;
+  animation-delay: calc(var(--i) * -2.5s);
+}
+
+@keyframes float {
+  from { transform: translateY(calc(var(--offset) - 8px)); }
+  to { transform: translateY(calc(var(--offset) + 8px)); }
+}
+
 /* ---------- Expériences ---------- */
 
 .xp {
@@ -2622,6 +2651,13 @@ a:hover .roll::after {
     order: -1;
   }
 
+  .viz--onset {
+    height: auto;
+    min-height: 0;
+    max-height: 460px;
+    aspect-ratio: 1 / 1.1;
+  }
+
   .project-end {
     width: 100%;
     min-height: 260px;
@@ -2878,6 +2914,50 @@ a:hover .roll::after {
 
   .project__points {
     font-size: 0.88rem;
+  }
+
+  .viz--onset {
+    min-height: 0;
+  }
+}
+
+/* Écrans peu hauts (petits portables) : la carte tient en entier, bouton compris */
+@media (min-width: 960px) and (max-height: 800px) and (prefers-reduced-motion: no-preference) {
+  .projects {
+    padding-bottom: 1.25rem;
+  }
+
+  .projects__head .label {
+    margin-bottom: 0.5rem;
+  }
+
+  .projects__head .h2 {
+    font-size: 2.2rem;
+  }
+
+  .projects__progress {
+    padding-bottom: 0.4rem;
+  }
+
+  .projects__viewport {
+    margin-top: 1rem;
+  }
+
+  .project {
+    grid-template-rows: minmax(0, 1fr);
+    padding: 1.5rem;
+  }
+
+  .project__info {
+    gap: 0.6rem;
+  }
+
+  .project__num {
+    display: none;
+  }
+
+  .project__points {
+    gap: 0.4rem;
   }
 }
 

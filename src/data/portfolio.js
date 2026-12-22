@@ -96,6 +96,19 @@ export const projects = [
       "Infrastructure conteneurisée avec Docker, gestion rigoureuse des secrets et roadmap JWT.",
     ],
   },
+  {
+    code: "PRJ_04",
+    slug: "onset.pwa",
+    name: "ONSET — Suivi de musculation entre amis",
+    tech: ["React", "TypeScript", "Supabase", "PWA"],
+    status: "PROD // LIVE",
+    site: "https://onset-muscu.pages.dev",
+    points: [
+      "Application installable : Séances, records, amis et défis sur iPhone et Android, même quand le réseau coupe en pleine séance.",
+      "Base de données & Sécurité : PostgreSQL avec Supabase, et des règles d'accès sur chaque table pour protéger les données de chacun.",
+      "Mise en ligne : Vérifications avec GitHub Actions et publication sur Cloudflare Pages à chaque mise à jour.",
+    ],
+  },
 ];
 
 export const formations = [

@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionLabel, SplitWords } from '../components/Split';
 import { personalInfo, projects } from '../data/portfolio';
+import onsetAccueil from '../assets/onset-accueil.webp';
+import onsetSeance from '../assets/onset-seance.webp';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -110,7 +112,17 @@ function LockerVisual() {
   );
 }
 
-const VISUALS = [CrmVisual, MonitoringVisual, LockerVisual];
+function OnsetVisual() {
+  return (
+    <div className="viz viz--onset" aria-hidden="true">
+      {[onsetAccueil, onsetSeance].map((src, i) => (
+        <img key={src} className="onset__phone" src={src} alt="" width="520" height="1063" loading="lazy" decoding="async" style={{ '--i': i }} />
+      ))}
+    </div>
+  );
+}
+
+const VISUALS = [CrmVisual, MonitoringVisual, LockerVisual, OnsetVisual];
 
 function ProjectCard({ project, index, total }) {
   const Visual = VISUALS[index % VISUALS.length];
@@ -160,8 +172,14 @@ function ProjectCard({ project, index, total }) {
           })}
         </ul>
 
-        <a className="project__link" href={project.github} target="_blank" rel="noopener noreferrer" data-cursor="GitHub">
-          Voir le code <span aria-hidden="true">↗</span>
+        <a
+          className="project__link"
+          href={project.site ?? project.github}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor={project.site ? 'Site' : 'GitHub'}
+        >
+          {project.site ? 'Voir le site' : 'Voir le code'} <span aria-hidden="true">↗</span>
         </a>
       </div>
 
