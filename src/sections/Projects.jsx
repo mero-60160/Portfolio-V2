@@ -97,7 +97,7 @@ function ProjectCard({ project, index, total }) {
         </ul>
 
         <ul className="project__points">
-          {project.points.slice(0, 3).map((p) => {
+          {project.points.map((p) => {
             const [title, ...rest] = p.split(' : ');
             return (
               <li key={p}>

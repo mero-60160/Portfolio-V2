@@ -48,7 +48,7 @@ export default function Formation() {
                 <h3 className="edu__degree">{f.degree}</h3>
                 <p className="edu__school">{f.school}</p>
               </div>
-              {i === 0 && <span className="edu__tag">À venir</span>}
+              {i === 0 && <span className="edu__tag">En cours</span>}
             </li>
           ))}
           </ol>

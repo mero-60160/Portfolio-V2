@@ -2752,6 +2752,17 @@ a:hover .roll::after {
   }
 }
 
+/* Écrans étroits et très peu hauts : on libère de la place pour les points et le bouton */
+@media (min-width: 960px) and (max-width: 1100px) and (max-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .project__slug {
+    display: none;
+  }
+
+  .project__link {
+    padding-block: 0.6rem;
+  }
+}
+
 /* Sans animation : les projets s'empilent verticalement, même sur grand écran */
 @media (min-width: 960px) and (prefers-reduced-motion: reduce) {
   .projects__track {
