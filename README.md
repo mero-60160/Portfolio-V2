@@ -37,7 +37,7 @@ Les projets, le parcours, les outils, les voyages, les coordonnées et la phrase
 
 Les captures des projets sont dans `src/assets/`, avec leur taille en pixels dans `shots` (`w` et `h`). Pour garder une image nette dans le verre, viser environ 1800 x 1125.
 
-Pour changer le portrait, remplacer `src/assets/omer.webp` (photo détourée, 1200 x 1800, fond transparent) et `omer-relief.webp` (carte de profondeur, 300 x 450, clair devant et sombre derrière).
+Pour changer le portrait, remplacer `src/assets/omer.webp` (photo détourée, 1200 x 1800, fond transparent).
 
 ## Structure
 

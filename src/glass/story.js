@@ -103,12 +103,10 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
     });
     return texture;
   };
-  const portraitReady = Promise.all(
-    [['uMap', art.face, true], ['uRelief', art.relief]].map(([name, url, straight]) => new Promise((done) => {
-      const texture = stage.image(url, { straight, onLoad: () => done(stage.upload(texture)), onError: done });
-      face.material.uniforms[name].value = texture;
-    })),
-  );
+  const portraitReady = new Promise((done) => {
+    const texture = stage.image(art.face, { straight: true, onLoad: () => done(stage.upload(texture)), onError: done });
+    face.material.uniforms.uMap.value = texture;
+  });
   const pictures = shots.map((s) => ({ ...s, map: null }));
   const picture = (i) => (pictures[i].map ??= image(pictures[i].src));
   const globe = stage.blob.u;
@@ -361,8 +359,9 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
       R = min(p.width * 0.5, w * 0.415);
       const k = ease(clamp(enter / 0.62));
       x = mix(p.left + p.width * 0.52, w / 2, k);
-      y = mix(p.top + p.height * 0.485, h / 2, k);
-      rx = mix(-1.33 + sin(t * 0.5) * 0.06 * sway - pointer.y * 0.12, -PI, k);
+      // Quoi que fasse la souris, l'anneau reste sous le menton : le visage n'est jamais vu à travers le verre
+      y = mix(p.top + p.height * (0.573 - (0.176 * R) / p.width), h / 2, k);
+      rx = mix(-1.32 + sin(t * 0.5) * 0.04 * sway - pointer.y * (pointer.y > 0 ? 0.04 : 0.12), -PI, k);
       rz = mix(0.17 + sin(t * 0.4) * 0.05 * sway - pointer.x * 0.06, 0, k);
       if (intro < 1) {
         const q = ease(clamp((intro - 0.28) / 0.72));

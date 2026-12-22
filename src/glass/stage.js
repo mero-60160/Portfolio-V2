@@ -113,7 +113,7 @@ export function createStage(canvas, { samples, labels }) {
   const face = new Mesh(
     new PlaneGeometry(1, 1),
     new ShaderMaterial({
-      uniforms: { uMap: value(null), uRelief: value(null), uPointer: bands.uPointer, uAlpha: value(1), uCut: value(0) },
+      uniforms: { uMap: value(null), uAlpha: value(1), uCut: value(0) },
       vertexShader: glsl.FLAT_VERT,
       fragmentShader: glsl.PORTRAIT_FRAG,
       transparent: true,

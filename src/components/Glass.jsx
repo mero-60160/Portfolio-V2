@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import omer from '../assets/omer.webp';
-import relief from '../assets/omer-relief.webp';
 import earth from '../assets/terre.webp';
 import { projects, skills, travels } from '../data/portfolio';
 import { prefersStill } from '../glass/live.js';
@@ -30,7 +29,7 @@ export default function Glass() {
         document.fonts.load('700 100px "Mona Sans Variable"', 'şğıêîû'),
       ]);
       if (dead) return;
-      const options = { still: prefersStill(), skills, places: travels.map((t) => t.at), art: { face: omer, relief, earth }, shots: SHOTS, onReady: show, onSlow: giveUp };
+      const options = { still: prefersStill(), skills, places: travels.map((t) => t.at), art: { face: omer, earth }, shots: SHOTS, onReady: show, onSlow: giveUp };
       story = createStory(canvas.current, options);
       if (!story) return show();
       if (import.meta.env.DEV) window.story = story;

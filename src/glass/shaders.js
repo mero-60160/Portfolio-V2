@@ -47,18 +47,14 @@ void main() {
   gl_FragColor = vec4(uInk, texture2D(uMap, vUv).a * uAlpha);
 }`;
 
-/** Portrait en couleur. La carte de profondeur décale à peine les plans pour suivre le pointeur. */
+/** Portrait en couleur, toujours tel quel : ni le pointeur ni le verre ne touchent au visage. */
 export const PORTRAIT_FRAG = /* glsl */ `
 varying vec2 vUv;
-uniform sampler2D uMap, uRelief;
-uniform vec2 uPointer;
+uniform sampler2D uMap;
 uniform float uAlpha, uCut; // uCut : bas de la section, en fraction de la photo
 void main() {
   if (vUv.y < uCut) discard;
-  vec2 k = vUv;
-  k -= uPointer * vec2(.010, .006) * (texture2D(uRelief, k).r - .45);
-  if (k.x < .002 || k.x > .998 || k.y > .999) discard;
-  vec4 o = texture2D(uMap, vec2(k.x, max(k.y, .002)));
+  vec4 o = texture2D(uMap, vUv);
   gl_FragColor = vec4(min(o.rgb * 1.05, 1.), o.a * uAlpha);
 }`;
 
