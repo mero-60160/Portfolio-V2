@@ -1437,97 +1437,47 @@ a:hover .roll::after {
   color: var(--muted);
 }
 
+/* Deux vraies fenêtres du CRM en décalé, toujours entières */
+.viz--crm {
+  container-type: size;
+  height: 100%;
+  min-height: 420px;
+  max-width: none;
+  display: grid;
+  place-items: center;
+}
+
 .crm {
-  display: grid;
-  gap: 0.9rem;
-  padding: 1rem;
+  --w: min(100cqw, (100cqh - 40px) / 1.12, 760px);
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 1.12);
 }
 
-.crm__tiles {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.6rem;
+.crm__window {
+  background: var(--bg);
+  position: absolute;
+  top: calc(var(--i) * 48%);
+  left: calc(var(--i) * 12%);
+  width: 88%;
+  animation: float-window 6s var(--ease-in-out) infinite alternate;
+  animation-delay: calc(var(--i) * -3s);
 }
 
-.crm__tile {
-  display: grid;
-  gap: 0.6rem;
-  padding: 0.7rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+.crm__window .viz__chrome {
+  padding: 0.45rem 0.7rem;
 }
 
-.crm__tile b {
-  height: 8px;
-  width: 70%;
-  border-radius: 4px;
-  background: var(--ink);
-  opacity: 0.8;
+.crm__window img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #f8fafc;
 }
 
-.crm__chart {
-  display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  height: 120px;
-  padding: 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
-.crm__chart span {
-  flex: 1;
-  height: var(--h);
-  border-radius: 4px 4px 0 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--accent) 40%, transparent), var(--accent));
-  transform-origin: bottom;
-  animation: bar 3.2s var(--ease-in-out) infinite;
-  animation-delay: calc(var(--i) * 0.12s);
-}
-
-@keyframes bar {
-  0%, 100% { transform: scaleY(0.35); }
-  50% { transform: scaleY(1); }
-}
-
-.crm__rows {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.crm__row {
-  display: grid;
-  grid-template-columns: 10px 1fr auto;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.5rem 0.6rem;
-  border-radius: 8px;
-  background: var(--bg-2);
-  animation: row 4s var(--ease-out) infinite;
-  animation-delay: calc(var(--i) * 0.5s);
-}
-
-.crm__row i {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.crm__row b {
-  height: 6px;
-  border-radius: 3px;
-  background: var(--line-2);
-}
-
-.crm__row em {
-  font-style: normal;
-  color: var(--accent);
-}
-
-@keyframes row {
-  0%, 70%, 100% { transform: none; }
-  80% { transform: translateX(6px); }
+@keyframes float-window {
+  from { transform: translateY(-6px); }
+  to { transform: translateY(6px); }
 }
 
 .viz--monitor {
@@ -2659,6 +2609,13 @@ a:hover .roll::after {
     aspect-ratio: 1 / 1.1;
   }
 
+  .viz--crm {
+    height: auto;
+    min-height: 0;
+    max-height: 620px;
+    aspect-ratio: 1 / 1.22;
+  }
+
   .project-end {
     width: 100%;
     min-height: 260px;
@@ -2917,6 +2874,7 @@ a:hover .roll::after {
     font-size: 0.88rem;
   }
 
+  .viz--crm,
   .viz--onset {
     min-height: 0;
   }

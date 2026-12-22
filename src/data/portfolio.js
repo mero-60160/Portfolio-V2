@@ -61,8 +61,8 @@ export const projects = [
     slug: "crm-m-atici.ts",
     name: "CRM M-Atici — Gestion Commerciale Fullstack",
     tech: ["Vue.js", "Node.js", "PostgreSQL", "Prisma"],
-    status: "PROD // LIVE",
-    github: "https://github.com/mero-60160",
+    status: "DÉMO // LIVE",
+    site: "/crm/",
     points: [
       "Architecture End-to-End : Application 100% JavaScript (Vue.js 3 / Node.js) permettant une gestion fluide des clients, devis et factures en temps réel.",
       "Backend & API : API REST robuste avec Express.js, validation de données (Zod), et intégration d'un système de génération de PDF dynamique.",

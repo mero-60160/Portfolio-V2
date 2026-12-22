@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SectionLabel, SplitWords } from '../components/Split';
 import { personalInfo, projects } from '../data/portfolio';
+import crmTableau from '../assets/crm-tableau.webp';
+import crmDevis from '../assets/crm-devis.webp';
 import onsetAccueil from '../assets/onset-accueil.webp';
 import onsetSeance from '../assets/onset-seance.webp';
 
@@ -11,40 +13,20 @@ gsap.registerPlugin(ScrollTrigger);
 /* ---------- Visuels génératifs, un par projet ---------- */
 
 function CrmVisual() {
-  const bars = [38, 62, 45, 80, 58, 92, 70, 100];
   return (
     <div className="viz viz--crm" aria-hidden="true">
-      <div className="viz__window">
-        <div className="viz__chrome">
-          <i />
-          <i />
-          <i />
-          <span>dashboard.vue</span>
-        </div>
-        <div className="crm">
-          <div className="crm__tiles">
-            {['Clients', 'Devis', 'Factures'].map((t) => (
-              <div key={t} className="crm__tile">
-                <span>{t}</span>
-                <b />
-              </div>
-            ))}
+      <div className="crm">
+        {[crmTableau, crmDevis].map((src, i) => (
+          <div key={src} className="viz__window crm__window" style={{ '--i': i }}>
+            <div className="viz__chrome">
+              <i />
+              <i />
+              <i />
+              <span>{i ? 'devis' : 'tableau de bord'}</span>
+            </div>
+            <img src={src} alt="" width="1200" height="750" loading="lazy" decoding="async" />
           </div>
-          <div className="crm__chart">
-            {bars.map((h, i) => (
-              <span key={i} style={{ '--h': `${h}%`, '--i': i }} />
-            ))}
-          </div>
-          <div className="crm__rows">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="crm__row" style={{ '--i': i }}>
-                <i />
-                <b />
-                <em>PDF</em>
-              </div>
-            ))}
-          </div>
-        </div>
+        ))}
       </div>
     </div>
   );
