@@ -1716,6 +1716,7 @@ a:hover .roll::after {
   height: auto;
   border: 1px solid var(--line-2);
   border-radius: 9% / 4.5%;
+  background: var(--bg-2);
   box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.6);
   transform: translateY(var(--offset));
   animation: float 5s var(--ease-in-out) infinite alternate;
