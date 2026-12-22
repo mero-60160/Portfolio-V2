@@ -7,5 +7,7 @@
   Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
 
+# Pas de cache long : pendant une mise en ligne, Cloudflare peut répondre index.html
+# à la place d'un fichier. Gardée un an par le navigateur, cette réponse casserait le site.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=0, must-revalidate
