@@ -60,11 +60,11 @@ export const projects = [
     code: "PRJ_01",
     slug: "crm-m-atici.ts",
     name: "CRM M-Atici — Gestion Commerciale Fullstack",
-    tech: ["Vue.js", "Node.js", "PostgreSQL", "Prisma"],
+    tech: ["React", "Node.js", "PostgreSQL", "Prisma"],
     status: "DÉMO // LIVE",
     site: "/crm/",
     points: [
-      "Architecture End-to-End : Application 100% JavaScript (Vue.js 3 / Node.js) permettant une gestion fluide des clients, devis et factures en temps réel.",
+      "Architecture End-to-End : Application 100% JavaScript (React / Node.js) permettant une gestion fluide des clients, devis et factures en temps réel.",
       "Backend & API : API REST robuste avec Express.js, validation de données (Zod), et intégration d'un système de génération de PDF dynamique.",
       "Base de données : Modélisation relationnelle avancée sous PostgreSQL avec Prisma ORM, incluant migrations automatiques et scripts de seeding.",
       "Sécurité & Conformité : Authentification sécurisée via JWT, hachage des mots de passe avec Bcrypt, et protection des données (RGPD).",
