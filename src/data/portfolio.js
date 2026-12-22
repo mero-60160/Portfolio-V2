@@ -1,8 +1,17 @@
+const birthDate = "07/12/2003";
+
+/** Âge en années révolues, à partir d'une date « jj/mm/aaaa ». */
+function ageFrom(date, today = new Date()) {
+  const [day, month, year] = date.split("/").map(Number);
+  const beforeBirthday = today.getMonth() + 1 < month || (today.getMonth() + 1 === month && today.getDate() < day);
+  return today.getFullYear() - year - (beforeBirthday ? 1 : 0);
+}
+
 export const personalInfo = {
   name: "Omer Atici",
   title: "Data Engineering · Cloud Architecture · Fullstack Development",
-  birthDate: "07/12/2003",
-  age: 22,
+  birthDate,
+  age: ageFrom(birthDate),
   location: "Amiens, France",
   mobility: "Mobile dans toute la France",
   phone: "07 66 26 59 54",
@@ -64,11 +73,11 @@ export const projects = [
     status: "DÉMO // LIVE",
     site: "/crm/",
     points: [
-      "Architecture End-to-End : Application 100% JavaScript (React / Node.js) permettant une gestion fluide des clients, devis et factures en temps réel.",
-      "Backend & API : API REST robuste avec Express.js, validation de données (Zod), et intégration d'un système de génération de PDF dynamique.",
-      "Base de données : Modélisation relationnelle avancée sous PostgreSQL avec Prisma ORM, incluant migrations automatiques et scripts de seeding.",
-      "Sécurité & Conformité : Authentification sécurisée via JWT, hachage des mots de passe avec Bcrypt, et protection des données (RGPD).",
-      "Dashboarding : Interface interactive avec indicateurs clés (CA, statut des devis) et filtrage dynamique.",
+      "Application : Gestion des clients, devis et factures en React et Node.js.",
+      "Backend & API : API REST Express.js, validation Zod et génération de PDF.",
+      "Base de données : PostgreSQL avec Prisma ORM, migrations et seeding.",
+      "Sécurité : Authentification JWT, mots de passe hachés (Bcrypt) et RGPD.",
+      "Tableau de bord : Chiffre d'affaires, statut des devis et filtres dynamiques.",
     ],
   },
   {
@@ -145,7 +154,7 @@ export const skills = {
   data_ia: ["Python", "Big Data", "IA", "MCD / MLD", "Cloud"],
   cloud_devops: ["Docker", "Docker Desktop", "CI/CD", "Prometheus", "Grafana"],
   backend: ["Node.js", "Express", "PHP", "Prisma ORM", "API REST"],
-  frontend: ["Vue.js", "JavaScript ES6+", "HTML5 / CSS3"],
+  frontend: ["React", "TypeScript", "Vue.js", "JavaScript ES6+", "HTML5 / CSS3"],
   databases: ["PostgreSQL", "MySQL", "MongoDB", "Heidi SQL"],
   tools_mgmt: ["VS Code", "Fork", "Antigravity", "Word", "Figma", "Canva", "Trello", "Teams"],
 };
