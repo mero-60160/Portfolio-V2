@@ -51,6 +51,7 @@ export function createStage(canvas, { samples, labels }) {
   }
   renderer.outputColorSpace = LinearSRGBColorSpace;
   renderer.autoClear = false;
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // cette vérification bloque la page
   renderer.setClearColor(0x000000, 0);
 
   // Les pages gardent des versions réduites (mipmaps) : le verre les lit là où il comprime l'image
@@ -69,8 +70,8 @@ export function createStage(canvas, { samples, labels }) {
 
   // ---- textures
   const loader = new TextureLoader();
-  const image = (url, { repeat = false, straight = false, onLoad } = {}) => {
-    const t = loader.load(url, onLoad);
+  const image = (url, { repeat = false, straight = false, onLoad, onError } = {}) => {
+    const t = loader.load(url, onLoad, undefined, onError);
     t.colorSpace = NoColorSpace;
     t.anisotropy = 8;
     t.minFilter = LinearMipmapLinearFilter;
@@ -239,6 +240,16 @@ export function createStage(canvas, { samples, labels }) {
     pills,
     face,
     film,
+    /** Prépare tous les programmes d'avance : sans cela, la page saccade à la première apparition d'une forme. */
+    async warm() {
+      const ready = [[pageScene, flat], [faceScene, flat], [filmScene, eye], [copyScene, flat], [glassScene, eye]].map((job) => renderer.compileAsync(...job));
+      swap('rear');
+      ready.push(renderer.compileAsync(glassScene, eye));
+      swap('front');
+      await Promise.all(ready);
+    },
+    upload: (texture) => renderer.initTexture(texture),
+
     addWord: (word) => pageScene.add(word.mesh),
     removeWord: (word) => pageScene.remove(word.mesh),
 

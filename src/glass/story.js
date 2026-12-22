@@ -66,7 +66,7 @@ function createBody(part) {
 }
 
 /** Relie le défilement, le pointeur et la page au verre. Renvoie null si WebGL est indisponible. */
-export function createStory(canvas, { still, skills, places, art, shots }) {
+export function createStory(canvas, { still, skills, places, art, shots, onReady, onSlow }) {
   const root = document.documentElement;
   const touch = window.matchMedia('(pointer: coarse)').matches;
   const names = skills.flatMap((s, group) => s.items.map((text) => ({ text, group })));
@@ -91,10 +91,24 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
   words.forEach(stage.addWord);
 
   // ---- images
-  // Animations réduites : rien ne tourne en continu, il faut donc redessiner quand une image arrive
-  const image = (url, options) => stage.image(url, { ...options, onLoad: () => still && once() });
-  face.material.uniforms.uMap.value = image(art.face, { straight: true });
-  face.material.uniforms.uRelief.value = image(art.relief);
+  // Une image arrivée est envoyée à la carte graphique entre deux images de l'animation, avant qu'on en ait besoin
+  const arrivals = [];
+  const image = (url, options) => {
+    const texture = stage.image(url, {
+      ...options,
+      onLoad() {
+        arrivals.push(texture);
+        if (still) once();
+      },
+    });
+    return texture;
+  };
+  const portraitReady = Promise.all(
+    [['uMap', art.face, true], ['uRelief', art.relief]].map(([name, url, straight]) => new Promise((done) => {
+      const texture = stage.image(url, { straight, onLoad: () => done(stage.upload(texture)), onError: done });
+      face.material.uniforms[name].value = texture;
+    })),
+  );
   const pictures = shots.map((s) => ({ ...s, map: null }));
   const picture = (i) => (pictures[i].map ??= image(pictures[i].src));
   const globe = stage.blob.u;
@@ -192,8 +206,8 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
   const resize = () => {
     w = root.clientWidth;
     h = window.innerHeight;
-    dpr = min(window.devicePixelRatio, touch ? 2 : 1.6) * quality;
-    stage.resize(w, h, dpr);
+    dpr = min(window.devicePixelRatio, touch ? 2 : 1.6);
+    stage.resize(w, h, dpr * quality);
     all('.word').forEach(fitWord);
     words.forEach((word) => word.stale());
     labelPills();
@@ -490,6 +504,8 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
     pile.wake();
   };
 
+  let seen = Infinity;
+  let stopped = false;
   const tick = (t, dt) => {
     lastDt = dt;
     const k = still ? 1 : 1 - exp(-dt * 6);
@@ -500,7 +516,9 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
     pointer.vx = ((pointer.x - ox) * w) / max(dt, 0.001) / 1000;
     pointer.vy = ((pointer.y - oy) * h) / max(dt, 0.001) / 1000;
     wall.uPointer.value.set(pointer.x, pointer.y);
-    if (intro < 1) intro = window.scrollY > h * 0.4 ? 1 : min(1, intro + dt / 2.3);
+    // L'ouverture suit le temps réel : elle dure autant sur une machine lente
+    if (intro < 1) intro = window.scrollY > h * 0.4 ? 1 : min(1, intro + clamp(t - seen, dt, 0.25) / 2.3);
+    seen = t;
 
     const profil = byId('profil');
     const contact = byId('contact');
@@ -638,38 +656,64 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
     stage.compose({ split: enter < 1 || leave > 0 });
   };
 
-  // ---- mots : dessinés un par un quand le navigateur est libre
+  // ---- mots et images : un seul à la fois, ceux de l'écran d'abord
+  const visible = (word) => {
+    const r = word.el.getBoundingClientRect();
+    return r.bottom > 0 && r.top < h;
+  };
   const drawWords = () => {
-    const next = words.find((word) => !word.ready());
-    if (next) next.draw(dpr);
-    // Les images lourdes viennent après, bien avant qu'on arrive à leur section
-    else if (stage.blob.u.uEarth.value === stage.blank) stage.blob.u.uEarth.value = image(art.earth, { repeat: true });
-    else pictures.find((p, i) => !p.map && picture(i));
-    return Boolean(next);
+    const waiting = words.filter((word) => !word.ready());
+    if (waiting.length) (waiting.find(visible) ?? waiting[0]).draw(dpr);
+    else if (arrivals.length) stage.upload(arrivals.shift());
+    else if (intro === 1 && stage.blob.u.uEarth.value === stage.blank) stage.blob.u.uEarth.value = image(art.earth, { repeat: true });
+    else if (intro === 1) pictures.find((p, i) => !p.map && picture(i));
+    return waiting.length > 1;
   };
 
-  // ---- boucle et qualité automatique
-  let slow = 0;
-  let count = 0;
+  // ---- finesse automatique
+  const STEP = 0.82;
+  const LOW = 0.5;
+  let pace = 1 / 60; // durée moyenne d'une image
+  let before = 0; // cette durée avant la dernière baisse
+  let age = 0; // secondes depuis le dernier changement
+  let settled = false;
+  const sharpen = (q) => {
+    quality = q;
+    age = 0;
+    stage.resize(w, h, dpr * quality);
+  };
+  const tune = (real) => {
+    const span = min(real, 0.4);
+    pace += (span - pace) * (1 - exp(-span / 0.4));
+    age += span;
+    if (age < 2.5) return;
+    if (pace > 0.11) {
+      // Moins de 9 images par seconde : finesse minimale, puis version sans verre si cela ne suffit pas
+      if (quality > LOW) sharpen(LOW);
+      else onSlow();
+    } else if (before) {
+      // Baisser n'a rien changé : la limite vient d'ailleurs (économie d'énergie), on rend la finesse
+      if (pace > before * 0.9) {
+        settled = true;
+        sharpen(min(1, quality / STEP));
+      }
+      before = 0;
+    } else if (!settled && intro === 1 && pace > 0.0225 && quality > LOW) {
+      before = pace;
+      sharpen(max(LOW, quality * STEP));
+    }
+  };
+
+  // ---- boucle
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
     lenis?.raf(now);
     const real = (now - last) / 1000;
     last = now;
-    if (real > 0.4) return; // retour d'onglet
+    tune(real); // avant le dessin : changer la finesse efface le canvas
+    if (stopped) return;
     drawWords();
     tick(now / 1000, min(real, 0.05));
-    count++;
-    if (count > 40 && intro === 1) {
-      slow += real > 0.024 ? 1 : -0.6;
-      slow = max(0, slow);
-      if (slow > 26 && quality > 0.55) {
-        quality *= 0.82;
-        slow = 0;
-        count = 0;
-        resize();
-      }
-    }
   };
 
   // ---- écouteurs
@@ -694,7 +738,9 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
     if (touch && root.clientWidth === wide && abs(window.innerHeight - h) < 140) return;
     wide = root.clientWidth;
     resize();
+    // Le canvas vient d'être effacé : on redessine avant l'affichage
     if (still) paint();
+    else if (raf) tick(seen, 1 / 60);
   };
   const paint = () => {
     while (drawWords());
@@ -722,11 +768,20 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
     // Animations réduites : une image fixe, redessinée seulement quand quelque chose change
     window.addEventListener('scroll', once, { passive: true });
     window.addEventListener('verre', once);
-    paint();
-  } else {
-    last = performance.now();
-    raf = requestAnimationFrame(loop);
   }
+
+  // ---- départ, quand le verre et le portrait sont prêts (ou après 4 s)
+  Promise.race([Promise.all([stage.warm(), portraitReady]), new Promise((done) => setTimeout(done, 4000))]).then(() => {
+    if (stopped) return;
+    if (still) paint();
+    else {
+      drawWords();
+      tick(performance.now() / 1000, 1 / 60);
+      last = performance.now();
+      raf = requestAnimationFrame(loop);
+    }
+    onReady();
+  });
 
   return {
     stage,
@@ -739,10 +794,13 @@ export function createStory(canvas, { still, skills, places, art, shots }) {
       intro = 1;
     },
     stop() {
+      stopped = true;
       cancelAnimationFrame(raf);
     },
     destroy() {
+      stopped = true;
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(queued);
       watcher.disconnect();
       sizes.disconnect();
       lenis?.destroy();

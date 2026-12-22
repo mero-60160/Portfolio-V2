@@ -45,10 +45,18 @@ button { cursor: pointer; background: none; border: 0; padding: 0; text-align: i
 .glass { position: fixed; inset: 0; width: 100%; height: 100lvh; display: none; }
 main { position: relative; }
 .gl .glass { display: block; }
-.gl .band { background: none; }
+.gl:not(.attente) .band { background: none; }
 .gl [data-word], .gl .contact__name { color: transparent; }
 .gl .hero__photo, .gl .project__slab img { opacity: 0; }
 [data-glass], [data-glass2] { display: block; }
+
+/* ---- En attendant le verre : un Ö pâle, là où l'anneau va apparaître (voir opening dans story.js) ---- */
+.ouverture { --r: min(17vw, 17svh); position: fixed; z-index: 1; left: 50%; top: 53svh; width: calc(var(--r) * 2.6); height: calc(var(--r) * 2.6); margin: calc(var(--r) * -1.3); border: calc(var(--r) * 0.6) solid #fff; border-radius: 50%; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.5s, visibility 0.5s; }
+.ouverture i { position: absolute; top: calc(var(--r) * -1.22); left: calc(50% - var(--r) * 0.82); width: calc(var(--r) * 0.6); height: calc(var(--r) * 0.6); border-radius: 50%; background: #fff; }
+.ouverture i + i { left: calc(50% + var(--r) * 0.22); }
+.attente .ouverture { opacity: 0.14; visibility: visible; animation: souffle 1.6s ease-in-out infinite alternate; }
+@keyframes souffle { from { opacity: 0.08; } to { opacity: 0.2; } }
+.attente .hero__name, .attente .hero__photo, .attente .hero__foot { opacity: 0; }
 
 .word {
   contain: inline-size; /* sa taille dépend de la largeur du parent, jamais l'inverse */
@@ -62,7 +70,7 @@ main { position: relative; }
   text-transform: uppercase;
   white-space: nowrap;
 }
-.pin { position: relative; height: 100svh; min-height: 540px; overflow: clip; }
+.pin { position: relative; height: 100svh; overflow: clip; }
 .gl.passages .pin { position: sticky; top: 0; }
 
 /* ---- Boutons et petits éléments ---- */
@@ -190,13 +198,25 @@ html:not(.gl) .profile__stage, html:not(.gl) .profile__foot { position: relative
 html:not(.gl) .profile__foot { padding-top: 60px; }
 
 /* ---- Écrans bas ---- */
-@media (max-height: 760px) and (min-width: 861px) {
+@media (max-height: 760px) and (min-width: 601px) and (min-aspect-ratio: 1/1) {
   .tools__grid { grid-template-columns: 5fr 7fr; }
   .tools__list { grid-template-columns: auto auto; justify-content: start; align-content: start; gap: 0 2.4vw; }
 }
 
+/* Téléphone à l'horizontale */
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .hero__foot, .profile__foot, .contact__grid { font-size: 14px; }
+  .profile__stage { --fs: min(6vw, 11.6svh); }
+  .profile__foot .facts div:last-child, .profile__langs > p { display: none; }
+  .hero .word { --cap-max: 39; }
+  .contact__grid { top: 18svh; }
+  .contact h2 { font-size: 8.4svh; }
+  .contact__links { gap: 2px; }
+  .contact .actions { margin-top: 14px; }
+}
+
 /* ---- Petits écrans ---- */
-@media (max-width: 860px), (max-aspect-ratio: 1/1) {
+@media (max-width: 600px), (max-aspect-ratio: 1/1) {
   .nav__toggle { display: block; position: relative; z-index: 1; min-height: 46px; padding: 0 20px; }
   .nav__home { position: relative; z-index: 1; }
   .nav__links { position: fixed; inset: 0; display: grid; align-content: center; gap: 4px; padding: 0 var(--pad); border: 0; border-radius: 0; background: var(--cobalt); backdrop-filter: none; -webkit-backdrop-filter: none; color: #fff; font-size: clamp(44px, 13vw, 84px); font-weight: 850; letter-spacing: -0.04em; line-height: 1.02; visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0.3s; }
@@ -253,5 +273,5 @@ html:not(.gl) .profile__foot { padding-top: 60px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

@@ -14,6 +14,14 @@ export default function Glass() {
   useEffect(() => {
     let story = null;
     let dead = false;
+    const root = document.documentElement;
+    // index.html affiche un Ö en attendant le verre ; sans verre, la page normale prend le relais
+    const show = () => root.classList.remove('attente');
+    const giveUp = () => {
+      story?.destroy();
+      story = null;
+      show();
+    };
     const start = async () => {
       const [{ createStory }] = await Promise.all([
         import('../glass/story.js'),
@@ -21,12 +29,13 @@ export default function Glass() {
         document.fonts.load('700 100px "Mona Sans Variable"', 'şğıêîû'),
       ]);
       if (dead) return;
-      const options = { still: prefersStill(), skills, places: travels.map((t) => t.at), art: { face: omer, relief, earth }, shots: SHOTS };
+      const options = { still: prefersStill(), skills, places: travels.map((t) => t.at), art: { face: omer, relief, earth }, shots: SHOTS, onReady: show, onSlow: giveUp };
       story = createStory(canvas.current, options);
+      if (!story) return show();
       if (import.meta.env.DEV) window.story = story;
-      canvas.current.addEventListener('webglcontextlost', () => document.documentElement.classList.remove('gl'), { once: true });
+      canvas.current.addEventListener('webglcontextlost', giveUp, { once: true });
     };
-    start();
+    start().catch(show);
     return () => {
       dead = true;
       story?.destroy();

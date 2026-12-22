@@ -15,7 +15,8 @@ Il n'y a qu'un seul objet de verre. Quand on défile, il change de forme d'une s
 7. **Contact** : l'anneau rétrécit et devient le O de « ÖMER ».
 
 - **Accessibilité** : avec « réduire les animations », chaque section devient une image fixe. Sans WebGL, le portrait, les captures et les listes s'affichent normalement. Tout est utilisable au clavier.
-- **Qualité automatique** : la finesse de l'image baisse toute seule si l'appareil ralentit.
+- **Chargement** : un Ö pâle attend le verre (classe `attente` sur `<html>`), puis l'anneau apparaît à la même place.
+- **Qualité automatique** : la finesse de l'image baisse toute seule si l'appareil ralentit. Sous 9 images par seconde, le verre s'arrête et la page normale prend le relais.
 
 ## Lancer le projet
 
