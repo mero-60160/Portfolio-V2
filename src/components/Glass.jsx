@@ -15,7 +15,13 @@ export default function Glass() {
     let dead = false;
     const root = document.documentElement;
     // index.html affiche un Ö en attendant le verre ; sans verre, la page normale prend le relais
-    const show = () => root.classList.remove('attente');
+    const show = () => {
+      if (!root.classList.contains('attente')) return;
+      root.classList.remove('attente');
+      // Lien direct (/#projets) : la section n'existait pas encore quand le navigateur l'a cherchée
+      const [visit] = performance.getEntriesByType('navigation');
+      if (visit?.type === 'navigate' && window.scrollY < 10) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+    };
     const giveUp = () => {
       story?.destroy();
       story = null;

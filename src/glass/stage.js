@@ -160,7 +160,10 @@ export function createStage(canvas, { samples, labels }) {
     return { mesh, u: uniforms };
   };
 
-  const ring = glassy(new TorusGeometry(RING.R, RING.r, 72, 240), { RING: RING.r }, { uTube: value(RING.r) });
+  const torus = new TorusGeometry(RING.R, RING.r, 72, 240);
+  const hoop = () => glassy(torus, { RING: RING.r }, { uTube: value(RING.r) });
+  const ring = hoop();
+  const twin = hoop(); // second anneau, pour le parcours
   const blank = new CanvasTexture(document.createElement('canvas'));
   const box = roundedBox(18);
   const morph = () => ({
@@ -170,8 +173,6 @@ export function createStage(canvas, { samples, labels }) {
     uAltOn: value(0),
     uEmbed: value(0),
     uKind: value(0),
-    uLevel: value(0),
-    uLiquid: value(new Vector3(0.1, 0.16, 1)),
     uGlobe: value(0),
     uTime: value(0),
     uShotA: value(blank),
@@ -235,6 +236,7 @@ export function createStage(canvas, { samples, labels }) {
     bands,
     shared,
     ring,
+    twin,
     blob,
     drop,
     pills,
@@ -252,6 +254,7 @@ export function createStage(canvas, { samples, labels }) {
 
     addWord: (word) => pageScene.add(word.mesh),
     removeWord: (word) => pageScene.remove(word.mesh),
+    addHole: (mesh) => pageScene.add(mesh),
 
     resize(width, height, dpr) {
       w = width;

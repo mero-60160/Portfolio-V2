@@ -4,6 +4,7 @@ import { live } from './live.js';
 import { createPile } from './pills.js';
 import { createStage, EYE, RING } from './stage.js';
 import { createWord, fitWord, letterBox } from './words.js';
+import { createYears } from './years.js';
 
 const { PI, abs, cos, exp, hypot, max, min, sin } = Math;
 const all = (query) => [...document.querySelectorAll(query)].filter((el) => el.getClientRects().length);
@@ -86,9 +87,11 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
   const byId = (id) => scenes.find((s) => s.id === id);
   const forms = all('[data-glass]').map((el) => ({ el, kind: el.dataset.glass, shot: el.dataset.shot, scene: sceneOf(el) }));
   const extras = all('[data-glass2]').map((el) => ({ el, kind: el.dataset.glass2, scene: sceneOf(el) }));
-  const colors = all('[data-band]').map((el) => ({ el, scene: sceneOf(el), c0: null, c1: null }));
-  const words = all('[data-word]').map(createWord);
+  // Le parcours : un zoom sans fin d'année en année, ou une bande par année si les animations sont réduites
+  const colors = all(still ? '[data-band]:not(#parcours), [data-level]' : '[data-band]').map((el) => ({ el, scene: sceneOf(el), c0: null, c1: null }));
+  const words = all('[data-word]').map((el) => createWord(el, still ? {} : { hollow: Boolean(el.closest('[data-level]')), tiny: Boolean(el.closest('[data-level], #outils')) }));
   words.forEach(stage.addWord);
+  const years = still ? null : createYears(stage, byId('parcours').el, words.filter((word) => word.level), words.find((word) => word.pin?.closest('#outils')), (y) => lenis.scrollTo(y, { duration: 1.2 }));
 
   // ---- images
   // Une image arrivée est envoyée à la carte graphique entre deux images de l'animation, avant qu'on en ait besoin
@@ -130,7 +133,7 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
   const lenis = still ? null : new Lenis({ autoRaf: false, anchors: true, lerp: 0.11 });
 
   const readColors = () => {
-    for (const b of colors) {
+    for (const b of [...colors, ...(years?.levels.map((l) => l.color) ?? [])]) {
       const s = getComputedStyle(b.el);
       b.t0 = hex(s.getPropertyValue('--c0'));
       b.t1 = hex(s.getPropertyValue('--c1'));
@@ -139,7 +142,6 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
       b.c0 ??= b.t0.clone();
       b.c1 ??= b.t1.clone();
       b.light = b.t0.dot(new Vector3(0.3, 0.59, 0.11)) > 0.72;
-      b.mist ??= b.light ? 1 : 0;
     }
   };
   readColors();
@@ -203,11 +205,12 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
   // ---- taille
   const resize = () => {
     w = root.clientWidth;
-    h = window.innerHeight;
+    h = canvas.clientHeight; // tout l'écran, même sous la barre d'adresse d'un téléphone
     dpr = min(window.devicePixelRatio, touch ? 2 : 1.6);
     stage.resize(w, h, dpr * quality);
     all('.word').forEach(fitWord);
     words.forEach((word) => word.stale());
+    years?.measure(h);
     labelPills();
   };
 
@@ -228,6 +231,7 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
     }
     uEdge.value.set(bands[1]?.y ?? 1e5, bands[2]?.y ?? 1e5);
     for (const word of words) {
+      if (word.held) continue;
       const scene = word.scene;
       word.mesh.visible = wordOn(word) && word.place(h, scene.shift);
       if (word.mesh.visible) {
@@ -278,10 +282,6 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
       const hz = clamp(min(r.width, r.height) * 0.042, 9, 26);
       const flip = slab.dir * PI * ease(slab.turn);
       return { ...base, z: 0.5, hx: mix(a[0], b[0], k) + hz * 0.75, hy: mix(a[1], b[1], k) + hz * 0.75, hz, rx: hz, ry: hz, rz: hz, ax: -pointer.y * 0.16 + sin(t * 0.6) * 0.035 * sway + 0.03, ay: flip + pointer.x * 0.24 - 0.17 + sin(t * 0.45) * 0.05 * sway, az: -0.025 + sin(t * 0.5) * 0.01 * sway, gap: 1.5, shade: 0.75 };
-    }
-    if (form.kind === 'tube') {
-      const s = r.width / 2;
-      return { ...base, y: h / 2, z: 0.4, hx: s, hy: h * 0.8, hz: s, rx: s, ry: s, rz: s, az: sin(t * 0.3) * 0.006 * sway + pointer.x * 0.01, gap: 1.5, shade: 0.35 };
     }
     if (form.kind === 'globe') return { ...base, z: 0, ...ball(r.width / 2), gap: 2 };
     if (form.kind === 'dot') {
@@ -408,17 +408,20 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
     film.matrixWorldNeedsUpdate = true;
   };
 
-  const posePills = (t, dt) => {
+  let shown = 0;
+  const posePills = (t, dt, here) => {
     const { mesh, pos, turn, on, u } = stage.pills;
     const scene = byId('outils');
     const box = area.getBoundingClientRect();
-    mesh.visible = box.top < h && box.bottom > 0;
+    shown = still ? 1 : clamp(shown + (here ? dt : -dt) / 0.25);
+    u.uAlpha.value = shown;
+    mesh.visible = shown > 0 && box.top < h && box.bottom > 0;
     if (!mesh.visible) return;
     const room = { floor: box.height - (w < 700 ? 74 : 26), left: 18, right: w - 18 };
     const active = live.tool;
 
-    // Le tube se vide : une pastille toutes les 45 ms
-    if (scene.top < h * 0.5 && poured < names.length) {
+    // Les pastilles tombent une à une, toutes les 45 ms
+    if (here && scene.top < h * 0.5 && poured < names.length) {
       if (still) {
         while (poured < names.length) pour(poured++, w);
         for (let i = 0; i < 260; i++) pile.step(1 / 60, room, null);
@@ -505,6 +508,7 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
 
   let seen = Infinity;
   let stopped = false;
+  let inYears = false;
   const tick = (t, dt) => {
     lastDt = dt;
     const k = still ? 1 : 1 - exp(-dt * 6);
@@ -531,28 +535,42 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
     leaving = still ? 0 : leave;
     contact.shift = !still && leave > 0 && leave < 1 ? -contact.pin.getBoundingClientRect().top : 0;
 
+    const parcours = byId('parcours');
+    const outils = byId('outils');
+    inYears = years && parcours.top < h && outils.top > 0.5; // tant que la plongée vers les outils n'est pas finie
+
     let scene = scenes[0];
-    for (const s of scenes) if (s === profil && !still ? enter > 0.93 : s.top <= h * VEIL) scene = s;
+    for (const s of scenes) if (s === profil && !still ? enter > 0.93 : s === outils && years ? !inYears && s.top < 1 : s.top <= h * VEIL) scene = s;
 
     // ---- couleurs
+    let year = null; // l'année du parcours qu'on lit : c'est elle qui éclaire le verre
     for (const b of colors) {
+      if (inYears && b.scene === parcours) {
+        // La bande du parcours a la couleur de l'année qui remplit l'écran
+        const { wall: { color }, front } = years.look();
+        year = front.color;
+        Object.assign(b, { t0: color.t0, t1: color.t1, text: year.text });
+        b.c0.copy(b.t0);
+        b.c1.copy(b.t1);
+      }
       b.c0.lerp(b.t0, still ? 1 : 1 - exp(-dt * 7));
       b.c1.lerp(b.t1, still ? 1 : 1 - exp(-dt * 7));
       b.y = b.el.getBoundingClientRect().top;
     }
-    const band = colors.findLast((b) => b.el.contains(scene.el) || b.el === scene.el);
+    // Parcours sans animations : pas de bande commune, on prend celle de l'année affichée
+    const band = (scene === parcours && year) || colors.findLast((b) => b.el.contains(scene.el)) || colors.findLast((b) => b.scene === scene && b.y <= h * VEIL);
     const air = band.light ? [0.8, 0.86, 1, 0.1, 0.16, 0.9] : [mix(band.c0.x, 1, 0.3), mix(band.c0.y, 1, 0.3), mix(band.c0.z, 1, 0.3), band.c1.x * 0.35, band.c1.y * 0.35, band.c1.z * 0.5];
     const drift = still ? 1 : 1 - exp(-dt * 5);
     shared.uSky.value.lerp(new Vector3(air[0], air[1], air[2]), drift);
     shared.uGround.value.lerp(new Vector3(air[3], air[4], air[5]), drift);
     const tint = band.light ? [0.6, 0.4, 0.03] : [0.16, 0.1, 0.05];
-    for (const g of [stage.blob, stage.drop, ring, stage.pills]) g.u.uAbsorb.value.lerp(new Vector3(...tint), drift);
+    for (const g of [stage.blob, stage.drop, ring, stage.twin, stage.pills]) g.u.uAbsorb.value.lerp(new Vector3(...tint), drift);
 
     // ---- le verre
     const form = forms.findLast((f) => scenes.indexOf(f.scene) <= scenes.indexOf(scene));
     const extra = extras.findLast((f) => scenes.indexOf(f.scene) <= scenes.indexOf(scene));
     const b = stage.blob.u;
-    const wish = { slab: 1, tube: 2, globe: 3 }[form.kind] ?? 0;
+    const wish = { slab: 1, globe: 2 }[form.kind] ?? 0;
     if (blob.kind !== wish) {
       blob.embed = still ? 0 : max(0, blob.embed - dt / 0.16);
       if (blob.embed === 0) blob.kind = wish;
@@ -560,7 +578,7 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
     b.uKind.value = blob.kind;
     b.uEmbed.value = smooth(blob.embed);
     b.uTime.value = t;
-    b.uBright.value = blob.kind === 3 ? 0.55 : 1;
+    b.uBright.value = blob.kind === 2 ? 0.55 : 1;
 
     if (form.kind === 'slab') {
       const want = shots.findIndex((s) => s.project === form.shot) + (live.shots[form.shot] ?? 0);
@@ -585,11 +603,6 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
     }
     const n = poseBody(blob, form, t, dt);
     if (blob.kind === 1) b.uShotHalf.value.set(stage.len(n.hx - n.hz * 0.75, n.z), stage.len(n.hy - n.hz * 0.75, n.z));
-    if (form.kind === 'tube') {
-      const r = form.scene.el.getBoundingClientRect();
-      const q = clamp((h * 0.5 - r.top) / (r.height - h * 0.2));
-      b.uLevel.value = stage.len(h / 2 - mix(h * 0.12, h * 0.94, q), 0.4);
-    }
     if (form.kind === 'globe') {
       const [lon, lat] = places[live.place];
       const glide = still ? 1 : 1 - exp(-dt * 2.6);
@@ -599,10 +612,12 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
       b.uSpin.value.setFromMatrix4(turnA);
       b.uPlaceOn.value = places.map((_, i) => (i === live.place ? 1 : 0));
     }
-    b.uGlobe.value = blob.kind === 3 ? stage.len(n.hx, n.z) * 0.84 : 0;
+    b.uGlobe.value = blob.kind === 2 ? stage.len(n.hx, n.z) * 0.84 : 0;
     poseBody(drop, extra, t, dt, extra.scene !== scene);
     poseRing(enter, leave, t);
-    posePills(t, dt);
+    if (inYears) years.pose(t, pointer);
+    else years?.hide();
+    posePills(t, dt, !inYears);
 
     // ---- l'ombre du verre sur la page
     wall.uShade.value.set(n.x + n.hz * 0.4, n.y + n.hz * 1.7, n.hx, n.hy);
@@ -618,7 +633,7 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
       showPage('outside', [colors.findLast((c) => c.scene === contact)], (x) => x.scene === contact);
     } else {
       const seen = colors
-        .filter((c) => (still || (c.scene !== accueil && (leave < 1 ? c.scene !== contact : c.scene === contact))) && c.y < h && c.y + c.el.offsetHeight > 0)
+        .filter((c) => !(inYears && c.scene === outils) && (still || (c.scene !== accueil && (leave < 1 ? c.scene !== contact : c.scene === contact))) && c.y < h && c.y + c.el.offsetHeight > 0)
         .sort((p, q) => p.y - q.y);
       const wantAlt = form.kind === 'bar' ? 1 : 0;
       alt = still ? wantAlt : clamp(alt + ((wantAlt ? 1 : -1) * dt) / 0.3);
@@ -647,8 +662,10 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
     // ---- la page HTML suit
     accueil.el.toggleAttribute('data-on', enter < 0.1 && intro > 0.62);
     profil.el.toggleAttribute('data-on', enter > 0.94);
+    parcours.el.toggleAttribute('data-on', inYears && parcours.top < 1);
+    outils.el.toggleAttribute('data-on', !inYears);
     contact.el.toggleAttribute('data-on', leave > 0.9);
-    const under = still ? colors.findLast((c) => c.y <= 44) : enter < 0.74 ? colors[0] : leave > 0.12 ? colors.at(-1) : colors.findLast((c) => c.y <= 44 && c.scene !== contact);
+    const under = still ? colors.findLast((c) => c.y <= 44) : enter < 0.74 ? colors[0] : leave > 0.12 ? colors.at(-1) : colors.findLast((c) => c.y <= 44 && c.scene !== contact && !(inYears && c.scene === outils));
     const tone = under?.text.x > 0.8 ? 'clair' : 'fonce';
     if (nav && nav.dataset.tone !== tone) nav.dataset.tone = tone;
 
@@ -709,6 +726,7 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
     lenis?.raf(now);
     const real = (now - last) / 1000;
     last = now;
+    if (inYears) years.settle(min(real, 0.05), lenis.isScrolling);
     tune(real); // avant le dessin : changer la finesse efface le canvas
     if (stopped) return;
     drawWords();
@@ -728,13 +746,13 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
   // Au clavier : un élément encore caché dans une section épinglée amène la page jusqu'à lui
   const focus = (e) => {
     const scene = scenes.find((s) => s.pin?.contains(e.target));
-    if (still || !scene || scene.id === 'outils' || scene.el.hasAttribute('data-on')) return;
+    if (still || !scene || scene.el.hasAttribute('data-on')) return;
     lenis.scrollTo(scene.el.getBoundingClientRect().top + window.scrollY, { immediate: true, force: true });
   };
   let wide = 0;
   const measureAll = () => {
     // Sur mobile, la barre d'adresse change la hauteur sans changer la largeur : inutile de tout refaire
-    if (touch && root.clientWidth === wide && abs(window.innerHeight - h) < 140) return;
+    if (touch && root.clientWidth === wide && abs(canvas.clientHeight - h) < 140) return;
     wide = root.clientWidth;
     resize();
     // Le canvas vient d'être effacé : on redessine avant l'affichage
@@ -803,6 +821,7 @@ export function createStory(canvas, { still, skills, places, art, shots, onReady
       watcher.disconnect();
       sizes.disconnect();
       lenis?.destroy();
+      years?.destroy();
       window.removeEventListener('resize', measureAll);
       window.removeEventListener('pointermove', move);
       document.removeEventListener('pointerleave', out);

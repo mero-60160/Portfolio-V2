@@ -16,7 +16,7 @@ export default function Nav() {
   useEffect(() => {
     const read = () => {
       if (document.documentElement.classList.contains('gl')) return;
-      const band = [...document.querySelectorAll('[data-band]')].findLast((b) => b.getBoundingClientRect().top <= 44);
+      const band = [...document.querySelectorAll('[data-band], [data-level]')].findLast((b) => b.getBoundingClientRect().top <= 44);
       const [r, g, b] = getComputedStyle(band ?? document.body).color.match(/\d+/g).map(Number);
       bar.current.dataset.tone = Math.min(r, g, b) > 200 ? 'clair' : 'fonce';
     };

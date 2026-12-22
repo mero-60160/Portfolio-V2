@@ -1,4 +1,4 @@
-import { CanvasTexture, DoubleSide, LinearFilter, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
+import { CanvasTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, Mesh, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
 import { FLAT_VERT, WORD_FRAG } from './shaders.js';
 
 const STRETCH = { '75%': 'condensed', '87.5%': 'semi-condensed', '100%': 'normal', '112.5%': 'semi-expanded', '125%': 'expanded' };
@@ -32,8 +32,8 @@ export function fitWord(el) {
   el.style.textIndent = `${(-left * size) / 100}px`;
 }
 
-/** Dessine un texte de la page lettre par lettre, exactement là où le navigateur l'a posé. */
-function rasterize(el, canvas, dpr) {
+/** Dessine un texte de la page lettre par lettre, exactement là où le navigateur l'a posé. `hollow` laisse la place du zéro. */
+function rasterize(el, canvas, dpr, hollow) {
   const style = getComputedStyle(el);
   const size = parseFloat(style.fontSize);
   const pad = Math.ceil(size * 0.3);
@@ -52,6 +52,7 @@ function rasterize(el, canvas, dpr) {
   const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) {
     const node = walk.currentNode;
+    if (hollow && node.parentNode.hasAttribute('data-zero')) continue;
     for (let i = 0; i < node.length; i++) {
       if (!node.data[i].trim()) continue;
       range.setStart(node, i);
@@ -65,15 +66,18 @@ function rasterize(el, canvas, dpr) {
 
 const plane = new PlaneGeometry(1, 1);
 
-/** Un mot de la page, dessiné dans la scène pour que le verre puisse le déformer. */
-export function createWord(el) {
+/**
+ * Un mot de la page, dessiné dans la scène pour que le verre puisse le déformer.
+ * `hollow` : sans son zéro, remplacé par l'anneau. `tiny` : se voit aussi en tout petit.
+ */
+export function createWord(el, { hollow = false, tiny = hollow } = {}) {
   const canvas = document.createElement('canvas');
   const map = new CanvasTexture(canvas);
-  map.minFilter = LinearFilter;
+  map.minFilter = tiny ? LinearMipmapLinearFilter : LinearFilter;
   map.magFilter = LinearFilter;
-  map.generateMipmaps = false;
+  map.generateMipmaps = tiny;
   const material = new ShaderMaterial({
-    uniforms: { uMap: { value: map }, uInk: { value: new Vector3(1, 1, 1) }, uAlpha: { value: 1 } },
+    uniforms: { uMap: { value: map }, uInk: { value: new Vector3(1, 1, 1) }, uAlpha: { value: 1 }, uCrisp: { value: 1 } },
     vertexShader: FLAT_VERT,
     fragmentShader: WORD_FRAG,
     transparent: true,
@@ -91,15 +95,28 @@ export function createWord(el) {
     mesh,
     ink: material.uniforms.uInk.value,
     alpha: material.uniforms.uAlpha,
-    band: el.closest('[data-band]'),
+    band: el.closest('[data-level], [data-band]'),
+    level: el.closest('[data-level]'),
+    held: false, // vrai quand le parcours s'occupe de le placer
     pin: el.closest('.pin'),
     lang: el.dataset.lang,
     stale() {
       size = null;
     },
     ready: () => size !== null,
+    /** Centre et taille de l'encre du mot dans la fenêtre, sans l'interligne. */
+    inked() {
+      const style = getComputedStyle(el);
+      const box = el.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const text = range.getBoundingClientRect();
+      pen.font = fontOf(style);
+      const cap = pen.measureText('H').actualBoundingBoxAscent;
+      return { x: text.left + text.width / 2, y: box.top + box.height / 2, w: text.width, h: box.height - parseFloat(style.lineHeight) + cap };
+    },
     draw(dpr) {
-      size = rasterize(el, canvas, dpr);
+      size = rasterize(el, canvas, dpr, hollow);
       map.dispose();
       map.needsUpdate = true;
     },
@@ -111,7 +128,15 @@ export function createWord(el) {
       if (top > viewH || top + size.h < 0) return false;
       mesh.scale.set(size.w, size.h, 1);
       mesh.position.set(r.left - size.pad + size.w / 2, viewH - top - size.h / 2, 0);
+      material.uniforms.uCrisp.value = 1;
       return true;
+    },
+    /** Pose le mot à une échelle donnée, à partir de son coin haut gauche ; y part du bas de l'écran (parcours). */
+    pose(x, y, scale) {
+      if (!size) return;
+      mesh.scale.set(size.w * scale, size.h * scale, 1);
+      mesh.position.set(x + (size.w / 2 - size.pad) * scale, y - (size.h / 2 - size.pad) * scale, 0);
+      material.uniforms.uCrisp.value = Math.max(1, scale);
     },
     dispose() {
       map.dispose();
@@ -147,18 +172,22 @@ function measureUmlaut(style) {
   return umlaut;
 }
 
+/** Centre et rayons d'un caractère rond (O ou 0) posé dans la page, en pixels dans la fenêtre. */
+export function glyphBox(el, char) {
+  const r = el.getBoundingClientRect();
+  pen.font = fontOf(getComputedStyle(el));
+  const o = pen.measureText(char);
+  const line = r.top + (r.height * o.fontBoundingBoxAscent) / (o.fontBoundingBoxAscent + o.fontBoundingBoxDescent);
+  const rx = (o.actualBoundingBoxRight + o.actualBoundingBoxLeft) / 2;
+  const ry = (o.actualBoundingBoxAscent + o.actualBoundingBoxDescent) / 2;
+  return { x: r.left - o.actualBoundingBoxLeft + rx, y: line + o.actualBoundingBoxDescent - ry, rx, ry, line };
+}
+
 /** Place de l'anneau et des deux gouttes pour former le Ö d'un élément, en pixels dans la fenêtre. */
 export function letterBox(el) {
   const style = getComputedStyle(el);
-  const r = el.getBoundingClientRect();
-  pen.font = fontOf(style);
-  const o = pen.measureText('O');
   const size = parseFloat(style.fontSize);
   const dots = measureUmlaut(style);
-  const line = r.top + (r.height * o.fontBoundingBoxAscent) / (o.fontBoundingBoxAscent + o.fontBoundingBoxDescent);
-  const left = r.left - o.actualBoundingBoxLeft;
-  const width = o.actualBoundingBoxRight + o.actualBoundingBoxLeft;
-  const rx = width / 2;
-  const ry = (o.actualBoundingBoxAscent + o.actualBoundingBoxDescent) / 2;
-  return { x: left + rx, y: line + o.actualBoundingBoxDescent - ry, rx, ry, dotX: dots.x * size, dotY: line - dots.y * size, dotW: dots.w * size, dotH: dots.h * size };
+  const box = glyphBox(el, 'O');
+  return { ...box, dotX: dots.x * size, dotY: box.line - dots.y * size, dotW: dots.w * size, dotH: dots.h * size };
 }

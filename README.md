@@ -9,8 +9,8 @@ Il n'y a qu'un seul objet de verre. Quand on défile, il change de forme d'une s
 1. **Accueil** : l'anneau entoure le portrait, une goutte grossit les lettres du nom.
 2. **Profil** : l'anneau s'ouvre comme une porte, on passe dedans. Le verre devient une barre qui traduit la phrase en anglais, turc ou kurde.
 3. **Projets** : la barre devient un bloc avec la capture du projet à l'intérieur. Le bloc se retourne pour montrer la deuxième capture.
-4. **Parcours** : le bloc s'étire en un tube qui se vide année après année.
-5. **Outils** : 32 pastilles tombent, se poussent et se rangent par catégorie.
+4. **Parcours** : un zoom sans fin. Le zéro de 2026 est un anneau de verre avec 2025 dans son trou. On plonge dedans, et ainsi de suite jusqu'à 2021. Un clic sur l'anneau fait plonger aussi.
+5. **Outils** : le dernier zéro s'ouvre sur 32 pastilles qui tombent, se poussent et se rangent par catégorie.
 6. **Ailleurs** : une boule de verre avec la Terre dedans, qui tourne vers le pays choisi.
 7. **Contact** : l'anneau rétrécit et devient le O de « ÖMER ».
 
@@ -37,6 +37,8 @@ Les projets, le parcours, les outils, les voyages, les coordonnées et la phrase
 
 Les captures des projets sont dans `src/assets/`, avec leur taille en pixels dans `shots` (`w` et `h`). Pour garder une image nette dans le verre, viser environ 1800 x 1125.
 
+Une nouvelle année dans le parcours apparaît toute seule. Il reste à lui choisir ses couleurs, avec une ligne `.band--2027` au début de `styles.css`.
+
 Pour changer le portrait, remplacer `src/assets/omer.webp` (photo détourée, 1200 x 1800, fond transparent).
 
 ## Structure
@@ -50,14 +52,15 @@ src/
     story.js          chorégraphie : quelle forme, où et quand
     stage.js          rendu : page derrière le verre, puis verre
     shaders.js        réfraction, reflets, fonds de couleur, portrait
-    shapes.js         forme de base qui se déforme (goutte, barre, bloc, tube, boule)
+    years.js          le parcours : les années emboîtées et la plongée
+    shapes.js         forme de base qui se déforme (goutte, barre, bloc, boule)
     pills.js          physique des pastilles
     words.js          grands mots dessinés dans la scène
     live.js           état partagé entre les sections et la scène
   styles.css          couleurs (variables CSS) et mise en page
 ```
 
-Chaque section a deux couleurs de fond (`--c0`, `--c1`), une couleur de grand mot (`--ink`) et une couleur de texte (`--text`), au début de `styles.css`. Un élément avec `data-glass="drop"`, `"bar"`, `"slab"`, `"tube"`, `"globe"` ou `"dot"` donne sa place et sa taille à l'objet de verre.
+Chaque section a deux couleurs de fond (`--c0`, `--c1`), une couleur de grand mot (`--ink`) et une couleur de texte (`--text`), au début de `styles.css`. Un élément avec `data-glass="drop"`, `"bar"`, `"slab"`, `"globe"` ou `"dot"` donne sa place et sa taille à l'objet de verre.
 
 ## Démo du CRM (`/crm/`)
 

@@ -37,14 +37,31 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`;
 
-/** Mot : une texture blanche teintée. */
+/** Mot : une texture blanche teintée. uCrisp = grossissement, pour garder un bord net quand on zoome. */
 export const WORD_FRAG = /* glsl */ `
 varying vec2 vUv;
 uniform sampler2D uMap;
 uniform vec3 uInk;
-uniform float uAlpha;
+uniform float uAlpha, uCrisp;
 void main() {
-  gl_FragColor = vec4(uInk, texture2D(uMap, vUv).a * uAlpha);
+  float a = clamp((texture2D(uMap, vUv).a - .5) * uCrisp + .5, 0., 1.);
+  gl_FragColor = vec4(uInk, a * uAlpha);
+}`;
+
+/** Fond d'une année du parcours, vu dans le trou du zéro précédent. Même dégradé que BANDS_FRAG dans son cadre. */
+export const HOLE_FRAG = /* glsl */ `
+varying vec2 vUv;
+uniform vec3 uC0, uC1;
+uniform vec4 uBox;    // trou : centre et rayons (px)
+uniform vec4 uFrame;  // cadre de l'année : centre et taille (px)
+uniform vec2 uPointer;
+void main() {
+  vec2 e = vUv * 2. - 1.;
+  float d = length(e);
+  float a = clamp((1. - d) / max(fwidth(d), 1e-5) + .5, 0., 1.);
+  vec2 f = (uBox.xy + e * uBox.zw - uFrame.xy) / uFrame.zw + .5;
+  vec2 q = (f - vec2(.5 + uPointer.x * .03, .56)) * vec2(uFrame.z / uFrame.w, 1.);
+  gl_FragColor = vec4(mix(uC0, uC1, smoothstep(0., .95, length(q))), a);
 }`;
 
 /** Portrait en couleur, toujours tel quel : ni le pointeur ni le verre ne touchent au visage. */
@@ -194,10 +211,9 @@ uniform float uFront, uSplit, uGap, uAlpha, uBright;
 uniform vec3 uAbsorb, uSky, uGround;
 #ifdef BLOB
 uniform sampler2D uAlt, uShotA, uShotB, uEarth;
-uniform float uAltOn, uEmbed, uLevel, uGlobe, uTime;
-uniform int uKind;          // 0 vide, 1 capture d'écran, 2 liquide, 3 Terre
+uniform float uAltOn, uEmbed, uGlobe, uTime;
+uniform int uKind;          // 0 vide, 1 capture d'écran, 2 Terre
 uniform vec2 uShotHalf;
-uniform vec3 uLiquid;
 uniform mat3 uSpin;
 uniform vec3 uPlace[7];
 uniform float uPlaceOn[7];
@@ -233,9 +249,9 @@ vec3 see(vec2 uv, float blur) {
 }
 
 /** Trajet du rayon dans le verre pour un indice donné : point de sortie, puis point lu sur la page. */
-vec2 through(vec3 V, vec3 N, float th, float ior, out vec3 a, out vec3 pe) {
+vec2 through(vec3 V, vec3 N, float th, float ior, out vec3 a) {
   a = refract(V, N, 1. / ior);
-  pe = vW + a * th * .9;
+  vec3 pe = vW + a * th * .9;
   vec4 bk = texture2D(uBack, proj(pe));
   vec3 Nb = bk.a > 0. ? normalize(bk.xyz) : -N;
   vec3 o = refract(a, -Nb, ior);
@@ -286,15 +302,18 @@ void main() {
   vec2 dx = dFdx(ro.xy / span * .5) * vLabel.zw, dy = dFdy(ro.xy / span * .5) * vLabel.zw;
 #endif
 
-  vec3 a, pe;
-  vec2 mid = through(V, N, th, 1.365, a, pe) * uRes;
-  float blur = clamp(log2(max(max(length(dFdx(mid)), length(dFdy(mid))), 1.)) - .3, 0., 7.);
+  vec3 a;
+  vec2 mid = through(V, N, th, 1.365, a) * uRes;
+  vec2 spread = vec2(length(dFdx(mid)), length(dFdy(mid)));
+  // Loin du contour, un très grand écart n'est pas une compression mais un saut entre deux chemins de lumière
+  spread *= step(spread, vec2(mix(1., .1, smoothstep(.15, .45, abs(nv))) * uRes.x));
+  float blur = spread == vec2(0.) ? 3. : clamp(log2(max(max(spread.x, spread.y), 1.)) - .3, 0., 7.);
 
   vec3 acc = vec3(0.), wt = vec3(0.);
   for (int i = 0; i < SAMPLES; i++) {
     float l = (float(i) + j) / float(SAMPLES);
     float ior = 1.30 + .13 * l;
-    vec2 far = through(V, N, th, ior, a, pe);
+    vec2 far = through(V, N, th, ior, a);
     vec3 col = vec3(0.);
     bool hit = false;
 
@@ -309,7 +328,7 @@ void main() {
         col = back ? textureGrad(uShotB, uv, dx, dy).rgb : textureGrad(uShotA, uv, dx, dy).rgb;
         hit = true;
       }
-    } else if (uKind == 3) {
+    } else if (uKind == 2) {
       float b = dot(ro, rd), c = dot(ro, ro) - uGlobe * uGlobe, h = b * b - c;
       if (h > 0. && uGlobe > .01) {
         vec3 n = normalize(ro + rd * (-b - sqrt(h)));
@@ -332,14 +351,6 @@ void main() {
 #endif
     if (see_ > .001) {
       vec3 p = see(far, blur) * exp(-th * uAbsorb);
-#ifdef BLOB
-      if (uKind == 2) {
-        float y = (vW.y + pe.y) * .5, x = (vW.x + pe.x) * .5 - vO.x;
-        float under = smoothstep(.012, -.012, y - uLevel - .10 * x * x / (vHalf.x * vHalf.x));
-        p = mix(p, p * uLiquid + uLiquid * .10, under * uEmbed * .92);
-        p += vec3(.5) * smoothstep(.02, .0, abs(y - uLevel - .10 * x * x / (vHalf.x * vHalf.x))) * uEmbed;
-      }
-#endif
       col = hit ? mix(p, col, 1. - see_) : p;
     }
 #ifdef PILLS

@@ -3,7 +3,7 @@ import { BufferAttribute, BufferGeometry } from 'three';
 /**
  * Gabarit de boîte arrondie. Chaque sommet connaît son coin (-1 ou 1 sur chaque axe) et la direction
  * de l'arrondi : le shader place les sommets d'après la demi-taille et le rayon demandés. Un seul
- * gabarit devient donc goutte, barre, bloc, tube ou globe, sans changer de maillage.
+ * gabarit devient donc goutte, barre, bloc ou globe, sans changer de maillage.
  */
 export function roundedBox(n = 14) {
   const corner = [];
